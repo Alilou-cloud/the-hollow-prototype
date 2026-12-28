@@ -266,7 +266,7 @@ window.onerror = function (m) {
       <button type="button" class="mb" onclick="H.act('cred')"><em>🛡</em><span>الشكر والتراخيص</span></button>
     </div>
     <div id="boot">… جارٍ التهيئة</div>
-    <div class="tf">الفصل الأول: دار الصمت<em>◆</em>١٢–١٨ دقيقة<br>أفقي تلقائياً · يعمل دون إنترنت · v5.2</div>
+    <div class="tf">الفصل الأول: دار الصمت<em>◆</em>١٢–١٨ دقيقة<br>أفقي تلقائياً · يعمل دون إنترنت · v5.3</div>
   </div>
 </div>
 
@@ -806,10 +806,10 @@ function threatHUD() {
   e.textContent = txt;
 }
 
-var SK = "hollow_v52", OK = "hollow_v52o";
+var SK = "hollow_v53", OK = "hollow_v53o";
 function save(q) {
   try {
-    localStorage.setItem(SK, JSON.stringify({ v: 52, cp: G.cp, F: F, jr: JOURNAL, ev: EVID, st: G.stats, pt: G.playT, dn: G.done, df: G.diff }));
+    localStorage.setItem(SK, JSON.stringify({ v: 53, cp: G.cp, F: F, jr: JOURNAL, ev: EVID, st: G.stats, pt: G.playT, dn: G.done, df: G.diff }));
     if (!q) { note("✓ حُفظ التقدم", "ok"); }
   } catch (e) { if (!q) { note("الحفظ غير متاح", "bad"); } }
 }
@@ -818,7 +818,7 @@ function readSave() {
     var s = localStorage.getItem(SK);
     if (!s) { return null; }
     var d = JSON.parse(s);
-    if (d && d.v === 52) { return d; }
+    if (d && d.v === 53) { return d; }
     return null;
   } catch (e) { return null; }
 }
@@ -1235,7 +1235,7 @@ function player(dt) {
   if (P.run) { P.breathe += dt * 1.9; }
   P.blink -= dt;
   if (P.blink < -0.15) { P.blink = rn(2.2, 5.5); }
-  var mv, ax, sp, fl, nx, si, dg, d2;
+  var mv, ax, sp, fl, nx, si, dg;
   if (G.space === "duct") {
     mv = I.joy;
     if (I.r) { mv += 1; }
@@ -1457,7 +1457,7 @@ function getTarget() {
 }
 function doTap(id) {
   AU.tick();
-  var i, h = null, d = null, hid, m;
+  var i, h = null, d = null, hid, m, sd;
   if (id === "out") { P.hid = null; P.pose = "crouch"; P.crouch = true; G.hideA = 0.6; note("خرجت من المخبأ", "info"); return; }
   if (id === "lamp") {
     F.lamp = true; F.on = true; P.on = true; G.lampT = G.playT; AU.chime();
@@ -1469,7 +1469,7 @@ function doTap(id) {
     for (i = 0; i < HIDES.length; i++) { if (HIDES[i].id === hid) { h = HIDES[i]; } }
     if (!h) { return; }
     if (W.on && W.st === "chase" && df().peek && Math.abs(W.x - P.x) < 8) {
-      var sd = 1;
+      sd = 1;
       if (P.x - W.x < 0) { sd = -1; }
       if (W.dir === sd) { W.saw = true; }
     }
@@ -1969,8 +1969,7 @@ function drawBed(cx) {
   ctx.strokeStyle = "#5A6E88"; ctx.lineWidth = 1.5;
   ctx.strokeRect(SX(cx - BEDW / 2), SY(BEDGAP + 0.14), BEDW * PX, 0.14 * PX);
   rrect(cx - BEDW / 2 + 0.08, BEDGAP + 0.14, BEDW - 0.16, BEDTOP - BEDGAP - 0.10, 0.05, "#3B4859");
-  rrect(cx - BEDW / 2 + 0.5, BEDGAP + 0.16, BEDW - 0.62, BEDTOP - BEDGAP - 0.10, 0.04, "#35496
-0");
+  rrect(cx - BEDW / 2 + 0.5, BEDGAP + 0.16, BEDW - 0.62, BEDTOP - BEDGAP - 0.10, 0.04, "#354960");
   ctx.strokeStyle = "rgba(111,168,214,0.22)"; ctx.lineWidth = 1.2;
   for (i = 0; i < 4; i++) {
     ctx.beginPath();
@@ -1990,4 +1989,4 @@ function drawBed(cx) {
 }
 function drawCloset(x) {
   rrect(x - 0.65, 0, 1.3, 2.25, 0.04, "#26313F");
-  ctx.
+  ctx.strok
