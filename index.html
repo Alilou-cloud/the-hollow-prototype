@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07090F">
+<meta name="description" content="THE HOLLOW: MEMORY OF DARKNESS — نموذج ويب أولي: الفصل الأول دار الصمت، ثم الفصل الثاني مصنع الأجساد.">
+<title>THE HOLLOW — ذاكرة الظلام | نموذج أولي v3.1</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307090F'/%3E%3Ccircle cx='16' cy='15' r='7' fill='%23E8A33D'/%3E%3Crect x='13' y='6' width='6' height='4' rx='1' fill='%23233246'/%3E%3Crect x='12' y='22' width='8' height='3' rx='1' fill='%23233246'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Cinzel:wght@600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<!--
+  THE HOLLOW: MEMORY OF DARKNESS — Web Prototype v3.1 (NOT the Unity game)
+  Track: temporary phone-testable prototype (D-01). Does not count as Unity progress.
+  Single file. No build step. All art/animation/audio procedural. No external assets.
+  Deploy: index.html → GitHub → Settings → Pages.
+  PC: A/D or arrows · Shift run · C crouch · Space jump · E interact/hold · F lantern · J journal · Esc pause/skip · M mute
+-->
+<style>
+:root{
+--bg:#07090F;--surface:#101724;--surface2:#16202F;--line:#233246;--line2:#31445E;
+--ink:#DCE6F2;--dim:#8FA1B8;--faint:#5A6B82;
+--amber:#E8A33D;--amber2:#FFC46B;--amberD:#B87A22;--rust:#C4703A;
+--cold:#7FA6C9;--moon:#AFC4D8;--acid:#8FD14F;
+--danger:#C94F4F;--success:#6FBF8B;--info:#7FA6C9;
+--scr:rgba(4,6,11,.84);
+--fBody:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;--fDisp:"Cinzel","Times New Roman",serif;--fAr:"Reem Kufi","Cairo",Tahoma,sans-serif;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+--uiScale:1}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--fBody);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;font-size:calc(16px*var(--uiScale))}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 70% -10%,#131C2C 0%,transparent 55%),radial-gradient(90% 70% at 15% 110%,#0E1522 0%,transparent 60%),linear-gradient(180deg,#080B12,#07090F)}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scroll{scrollbar-width:thin;scrollbar-color:var(--amberD) var(--surface)}
+.scroll::-webkit-scrollbar{width:10px}
+.scroll::-webkit-scrollbar-track{background:linear-gradient(180deg,#0C121C,#0A0F18);border-radius:8px;border:1px solid var(--line)}
+.scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber2),var(--amberD) 60%,#6E4A16);border-radius:8px;border:2px solid #0B111B}
+.scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#FFD79A,var(--amber))}
+#topbar{position:absolute;top:calc(8px+var(--sat));left:calc(10px+var(--sal));right:calc(10px+var(--sar));display:flex;justify-content:space-between;align-items:flex-start;z-index:40;pointer-events:none;gap:8px}
+.tbGroup{display:flex;gap:8px}
+.iconBtn{pointer-events:auto;width:46px;height:46px;border-radius:13px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(22,32,47,.92),rgba(13,19,30,.92));color:var(--moon);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.18s;backdrop-filter:blur(4px)}
+.iconBtn:hover{border-color:var(--amber);color:var(--amber2);box-shadow:0 0 18px rgba(232,163,61,.28);transform:translateY(-1px)}
+.iconBtn:active{transform:scale(.93)}
+.iconBtn svg{width:22px;height:22px;fill:currentColor}
+.iconBtn.hidden{display:none}
+#btnMute .off{display:none}#btnMute.muted .on{display:none}#btnMute.muted .off{display:block}
+#btnMute.muted{color:var(--danger);border-color:#5A2E2E}
+#tools{position:absolute;top:calc(64px+var(--sat));inset-inline-start:calc(12px+var(--sal));z-index:32;display:none;flex-direction:column;gap:7px;pointer-events:none}
+.tool{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:rgba(11,17,27,.8);display:flex;align-items:center;justify-content:center;opacity:.3;transition:.25s}
+.tool svg{width:20px;height:20px;fill:var(--faint)}
+.tool.have{opacity:1;border-color:var(--amberD)}
+.tool.have svg{fill:var(--amber)}
+.tool.active{box-shadow:0 0 16px rgba(232,163,61,.5);border-color:var(--amber2);background:rgba(232,163,61,.16)}
+#objective{position:absolute;top:calc(12px+var(--sat));left:50%;transform:translateX(-50%);z-index:30;max-width:min(70vw,600px);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#objective.on{opacity:1}
+#objective .pill{display:inline-block;padding:7px 18px;border-radius:99px;font-size:.86em;font-weight:600;color:var(--moon);background:linear-gradient(180deg,rgba(16,23,36,.88),rgba(10,15,25,.88));border:1px solid var(--line);box-shadow:0 4px 20px rgba(0,0,0,.55);text-shadow:0 1px 3px #000}
+#objective .pill::before{content:"◆";color:var(--amber);margin-inline-end:8px;font-size:.7em;vertical-align:2px}
+#machLamp{position:absolute;top:calc(52px+var(--sat));left:50%;transform:translateX(-50%);z-index:30;display:none;pointer-events:none;padding:5px 15px;border-radius:99px;font-size:.76em;font-weight:800;border:1px solid var(--line2);background:rgba(10,15,25,.85);transition:.2s}
+#machLamp.on{display:block}
+#machLamp.run{color:var(--acid);border-color:rgba(143,209,79,.5);box-shadow:0 0 18px rgba(143,209,79,.2)}
+#machLamp.stop{color:var(--danger);border-color:rgba(201,79,79,.55);box-shadow:0 0 18px rgba(201,79,79,.22)}
+#prompt{position:absolute;bottom:calc(116px+var(--sab));left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .18s;text-align:center;max-width:92vw}
+#prompt.on{opacity:1}
+#prompt .pill{display:inline-flex;align-items:center;gap:10px;padding:9px 18px;border-radius:12px;font-size:.92em;font-weight:600;background:linear-gradient(180deg,rgba(22,32,47,.95),rgba(13,19,30,.95));border:1px solid var(--amberD);box-shadow:0 0 24px rgba(232,163,61,.22),0 6px 20px rgba(0,0,0,.6)}
+#promptKey{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border-radius:8px;background:linear-gradient(180deg,var(--amber2),var(--amberD));color:#1A1206;font-weight:800;font-size:.85em;box-shadow:0 2px 0 #6E4A16}
+body.touch #prompt{bottom:calc(198px+var(--sab))}
+body.touch #promptKey{display:none}
+#toasts{position:absolute;top:calc(66px+var(--sat));inset-inline-end:calc(12px+var(--sar));z-index:45;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:min(76vw,350px)}
+.toast{padding:9px 14px;border-radius:11px;font-size:.83em;font-weight:600;background:linear-gradient(180deg,rgba(22,32,47,.96),rgba(13,19,30,.96));border:1px solid var(--line2);border-inline-start:3px solid var(--amber);box-shadow:0 6px 20px rgba(0,0,0,.55);animation:tIn .3s ease,tOut .4s ease 3.4s forwards}
+.toast.good{border-inline-start-color:var(--success)}.toast.warn{border-inline-start-color:var(--danger)}.toast.info{border-inline-start-color:var(--info)}
+@keyframes tIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(-6px)}}
+.screen{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:calc(16px+var(--sat)) 16px calc(16px+var(--sab))}
+.screen.on{display:flex}
+.screen .scrim{position:absolute;inset:0;background:var(--scr);backdrop-filter:blur(7px)}
+.panel{position:relative;width:min(94vw,640px);max-height:min(88vh,780px);display:flex;flex-direction:column;background:linear-gradient(165deg,#141E30 0%,#0D1320 55%,#0A0F19 100%);border:1px solid var(--line2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.72),inset 0 1px 0 rgba(175,196,216,.09);overflow:hidden;animation:pIn .34s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 40% at 50% -10%,rgba(232,163,61,.11),transparent 60%)}
+.pHead{padding:19px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.pHead h2{font-family:var(--fAr);font-size:1.3em;font-weight:700;color:var(--amber2)}
+.pBody{padding:18px 24px;overflow-y:auto;flex:1}
+.pFoot{padding:14px 24px calc(18px+var(--sab));border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{font-family:var(--fBody);font-weight:800;font-size:.94em;padding:12px 22px;border-radius:12px;cursor:pointer;transition:.16s;border:1px solid transparent}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(180deg,var(--amber2),var(--amberD));color:#1A1206;box-shadow:0 4px 0 #6E4A16,0 8px 24px rgba(232,163,61,.3)}
+.btn.primary:hover{filter:brightness(1.09)}
+.btn.ghost{background:rgba(22,32,47,.62);color:var(--moon);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--cold);color:var(--ink)}
+.btn.danger{background:rgba(60,22,22,.5);color:#E8A0A0;border-color:#5A2E2E}
+.btn.small{padding:8px 14px;font-size:.8em}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+#scrTitle{align-items:stretch;justify-content:flex-start}
+#scrTitle .scrim{background:linear-gradient(90deg,rgba(5,7,12,.9) 0%,rgba(5,7,12,.58) 46%,rgba(5,7,12,.12) 100%)}
+html[dir=ltr] #scrTitle .scrim{background:linear-gradient(270deg,rgba(5,7,12,.9) 0%,rgba(5,7,12,.58) 46%,rgba(5,7,12,.12) 100%)}
+.titleWrap{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:calc(20px+var(--sat)) clamp(22px,6vw,86px) calc(20px+var(--sab));max-width:660px;height:100%;overflow-y:auto}
+.kicker{font-size:.76em;font-weight:800;letter-spacing:3px;color:var(--cold);text-transform:uppercase;margin-bottom:10px}
+html[lang=ar] .kicker,html[lang=ar] .endKicker{letter-spacing:0}
+.kicker::before{content:"";display:inline-block;width:26px;height:1px;background:var(--amber);vertical-align:middle;margin-inline-end:10px}
+h1.gameTitle{font-family:var(--fDisp);font-weight:800;font-size:clamp(38px,7.4vw,76px);line-height:1.02;letter-spacing:.06em;direction:ltr;text-align:start;background:linear-gradient(175deg,#EDF4FC 12%,#AFC4D8 44%,#5E7896 82%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(127,166,201,.26));animation:tGlow 6s ease-in-out infinite}
+@keyframes tGlow{0%,100%{filter:drop-shadow(0 4px 24px rgba(127,166,201,.22))}50%{filter:drop-shadow(0 4px 36px rgba(232,163,61,.38))}}
+.arTitle{font-family:var(--fAr);font-weight:700;font-size:clamp(23px,4.4vw,42px);color:var(--amber2);margin-top:6px;text-shadow:0 0 30px rgba(232,163,61,.42)}
+.tagline{color:var(--dim);font-size:clamp(13px,1.6vw,15.5px);margin:14px 0 24px;line-height:1.95;max-width:48ch}
+.tagline b{color:var(--moon)}
+.menu{display:flex;flex-direction:column;gap:9px;width:min(100%,340px)}
+.mBtn{position:relative;display:flex;align-items:center;gap:13px;padding:13px 18px;border-radius:13px;cursor:pointer;text-align:start;background:linear-gradient(180deg,rgba(22,32,47,.86),rgba(13,19,30,.86));border:1px solid var(--line);color:var(--ink);font-family:var(--fBody);font-weight:700;font-size:1em;transition:.18s;overflow:hidden}
+.mBtn::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--amber);opacity:0;transition:.18s}
+.mBtn:hover{border-color:var(--amberD);transform:translateX(-4px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+html[dir=ltr] .mBtn:hover{transform:translateX(4px)}
+.mBtn:hover::after{opacity:1}
+.mBtn:active{transform:scale(.98)}
+.mBtn svg{width:20px;height:20px;fill:var(--amber);flex:none}
+.mBtn .sub{margin-inline-start:auto;font-size:.72em;color:var(--faint);font-weight:600}
+.mBtn.hero{background:linear-gradient(180deg,rgba(232,163,61,.17),rgba(13,19,30,.9));border-color:var(--amberD)}
+.mBtn:disabled{opacity:.42;cursor:not-allowed}
+.titleFoot{margin-top:22px;font-size:.72em;color:var(--faint);line-height:2}
+.titleFoot .dot{color:var(--amber);margin:0 6px}
+#completedBadge{display:none;margin-top:10px;font-size:.78em;color:var(--success);font-weight:700}
+#completedBadge.on{display:block}
+.diffGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.dCard{padding:16px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;transition:.18s;text-align:center;background:linear-gradient(180deg,rgba(22,32,47,.6),rgba(13,19,30,.6))}
+.dCard:hover{border-color:var(--cold);transform:translateY(-3px)}
+.dCard.sel{border-color:var(--amber);background:linear-gradient(180deg,rgba(232,163,61,.15),rgba(13,19,30,.82));box-shadow:0 0 24px rgba(232,163,61,.22)}
+.dCard .dIco{font-size:26px;margin-bottom:8px}
+.dCard h3{font-family:var(--fAr);font-size:1.05em;color:var(--amber2);margin-bottom:6px}
+.dCard p{font-size:.75em;color:var(--dim);line-height:1.85}
+.sRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 2px;border-bottom:1px dashed var(--line)}
+.sRow:last-child{border-bottom:none}
+.sRow label{font-size:.9em;font-weight:700}
+.sRow .hint{display:block;font-size:.72em;color:var(--faint);font-weight:600;margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--amberD),var(--line));outline:none;cursor:pointer;direction:ltr}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--amber2),var(--amberD));border:2px solid #1A1206;box-shadow:0 0 12px rgba(232,163,61,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--amber);border:2px solid #1A1206;cursor:pointer}
+select{font-family:var(--fBody);font-weight:700;font-size:.84em;padding:8px 12px;border-radius:10px;background:var(--surface2);color:var(--ink);border:1px solid var(--line2);cursor:pointer}
+.tgl{position:relative;width:52px;height:28px;border-radius:99px;background:var(--surface2);border:1px solid var(--line2);cursor:pointer;transition:.2s;flex:none}
+.tgl::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--faint);transition:.2s}
+.tgl.on{background:linear-gradient(90deg,#6E4A16,var(--amberD));border-color:var(--amber)}
+.tgl.on::after{inset-inline-start:27px;background:var(--amber2);box-shadow:0 0 10px rgba(232,163,61,.6)}
+.tabs{display:flex;gap:8px;padding:0 24px;margin-top:12px}
+.tab{padding:8px 18px;border-radius:10px 10px 0 0;font-weight:800;font-size:.84em;cursor:pointer;color:var(--dim);border:1px solid transparent;border-bottom:none}
+.tab.on{color:var(--amber2);background:rgba(232,163,61,.09);border-color:var(--line)}
+.jEntry{padding:13px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:10px;background:linear-gradient(180deg,rgba(22,32,47,.5),rgba(13,19,30,.5));animation:tIn .3s ease}
+.jEntry h4{font-size:.9em;color:var(--amber2);margin-bottom:5px;font-family:var(--fAr)}
+.jEntry h4::before{content:"🕯";margin-inline-end:7px;font-size:.8em}
+.jEntry p{font-size:.82em;color:var(--dim);line-height:1.95}
+.jEntry .chTag{display:inline-block;font-size:.66em;padding:2px 8px;border-radius:99px;background:rgba(127,166,201,.12);border:1px solid var(--line2);color:var(--cold);margin-inline-start:6px}
+.jEmpty{text-align:center;color:var(--faint);padding:30px 10px;font-size:.85em;line-height:2}
+.fragRow{display:flex;gap:12px;align-items:center;padding:13px;border-radius:14px;border:1px dashed var(--line2);background:rgba(127,166,201,.04);margin-bottom:10px}
+.fragRow.got{border-color:var(--amberD);border-style:solid;background:rgba(232,163,61,.07)}
+.fragRow svg{width:56px;height:56px;flex:none}
+.fragRow h4{color:var(--amber2);font-family:var(--fAr);font-size:.95em;margin-bottom:3px}
+.fragRow p{font-size:.76em;color:var(--dim);line-height:1.8}
+.fragCount{font-size:1.5em;font-weight:800;color:var(--amber);font-family:var(--fDisp);text-align:center;margin-bottom:12px}
+.chRow{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:9px;background:linear-gradient(180deg,rgba(22,32,47,.5),rgba(13,19,30,.5));transition:.16s}
+.chRow.open{cursor:pointer}
+.chRow.open:hover{border-color:var(--amber);transform:translateY(-2px)}
+.chRow .num{font-family:var(--fDisp);font-weight:800;font-size:1.25em;color:var(--amber);width:34px;text-align:center;flex:none}
+.chRow h4{font-family:var(--fAr);font-size:.98em}
+.chRow p{font-size:.72em;color:var(--faint);margin-top:2px;line-height:1.7}
+.chRow .st{margin-inline-start:auto;font-size:.68em;font-weight:800;padding:4px 10px;border-radius:99px;flex:none}
+.chRow.open .st{background:rgba(111,191,139,.15);color:var(--success);border:1px solid rgba(111,191,139,.4)}
+.chRow.done .st{background:rgba(232,163,61,.16);color:var(--amber2);border:1px solid var(--amberD)}
+.chRow.locked{opacity:.5}
+.chRow.locked .st{background:rgba(90,107,130,.15);color:var(--faint);border:1px solid var(--line)}
+.pzNote{font-size:.85em;color:var(--dim);line-height:1.95;text-align:center;margin-bottom:16px}
+.pzSlots{display:flex;justify-content:center;gap:10px;margin-bottom:18px;direction:ltr}
+.pzSlot{width:52px;height:52px;border-radius:12px;border:1px dashed var(--line2);display:flex;align-items:center;justify-content:center;background:rgba(10,15,25,.6);transition:.2s}
+.pzSlot.filled{border-style:solid;border-color:var(--amber);background:rgba(232,163,61,.13);box-shadow:0 0 14px rgba(232,163,61,.26)}
+.pzSlot svg{width:28px;height:28px;fill:var(--amber2)}
+.pzGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:ltr}
+.pzBtn{position:relative;padding:14px 6px 10px;border-radius:14px;border:1px solid var(--line2);cursor:pointer;transition:.15s;text-align:center;background:linear-gradient(180deg,rgba(30,42,60,.8),rgba(15,22,35,.8))}
+.pzBtn:hover{border-color:var(--amber);transform:translateY(-3px)}
+.pzBtn:active{transform:scale(.94)}
+.pzBtn.used{opacity:.32;pointer-events:none}
+.pzBtn svg{width:36px;height:36px;fill:var(--moon)}
+.pzBtn .nm{display:block;font-size:.72em;font-weight:700;color:var(--dim);margin-top:6px}
+.pzBtn .badge{position:absolute;top:-8px;inset-inline-end:-6px;width:24px;height:24px;border-radius:50%;background:linear-gradient(180deg,var(--amber2),var(--amberD));color:#1A1206;font-weight:800;font-size:.8em;display:flex;align-items:center;justify-content:center}
+.pzHint{text-align:center;font-size:.78em;color:var(--cold);margin-top:14px;min-height:22px;line-height:1.85}
+.asmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.asmCol h4{font-size:.8em;color:var(--cold);font-family:var(--fAr);text-align:center;margin-bottom:8px}
+.asmOpt{padding:10px 6px;border-radius:11px;border:1px solid var(--line);cursor:pointer;text-align:center;margin-bottom:7px;font-size:.78em;font-weight:700;color:var(--dim);background:rgba(15,22,35,.7);transition:.15s}
+.asmOpt:hover{border-color:var(--cold);color:var(--ink)}
+.asmOpt.sel{border-color:var(--amber);color:var(--amber2);background:rgba(232,163,61,.13)}
+.asmOpt.locked{opacity:.35;cursor:not-allowed}
+.asmOpt svg{width:34px;height:34px;fill:currentColor;display:block;margin:0 auto 4px}
+.shake{animation:shk .42s ease}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#introUI,#cineUI{position:absolute;inset:0;z-index:55;display:none;pointer-events:none}
+#introUI.on,#cineUI.on{display:block}
+#introCount{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);font-family:var(--fAr);font-weight:700;font-size:clamp(52px,12vw,112px);color:var(--moon);opacity:0;text-shadow:0 0 50px rgba(127,166,201,.5);transition:opacity .25s}
+#introLine,#cineLine{position:absolute;bottom:calc(12%+var(--sab));left:50%;transform:translateX(-50%);width:min(88vw,660px);text-align:center;font-size:clamp(15px,2.3vw,19px);font-weight:600;color:var(--moon);line-height:2;text-shadow:0 2px 10px #000;min-height:2em}
+#introLine .speaker,#cineLine .speaker{color:var(--amber2);font-family:var(--fAr)}
+#btnSkip,#btnCineSkip{position:absolute;top:calc(14px+var(--sat));inset-inline-end:calc(14px+var(--sar));pointer-events:auto;z-index:56}
+.letterbox #app::before,.letterbox #app::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#020308;z-index:50;pointer-events:none}
+.letterbox #app::before{top:0}.letterbox #app::after{bottom:0}
+#scrEnd .panel{width:min(94vw,580px);text-align:center}
+.endKicker{font-size:.72em;letter-spacing:3px;color:var(--cold);font-weight:800;margin-bottom:8px}
+.endTitle{font-family:var(--fAr);font-size:clamp(25px,5vw,36px);color:var(--amber2);text-shadow:0 0 30px rgba(232,163,61,.42);margin-bottom:6px}
+.endSub{color:var(--dim);font-size:.88em;line-height:2;margin-bottom:18px}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin-bottom:16px}
+.stat{padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(13,19,30,.6)}
+.stat .v{font-family:var(--fDisp);font-size:1.35em;font-weight:800;color:var(--amber)}
+.stat .k{font-size:.7em;color:var(--faint);font-weight:700;margin-top:3px}
+.endStinger{font-size:.82em;color:var(--moon);line-height:2;padding:12px;border-radius:12px;border:1px dashed var(--line2);background:rgba(127,166,201,.05);margin-bottom:12px}
+.endTeaser{font-size:.76em;color:var(--faint);line-height:1.9}
+#touchUI{position:absolute;inset:0;z-index:35;display:none;pointer-events:none}
+body.touch.playing #touchUI{display:block}
+#joyZone{position:absolute;bottom:calc(18px+var(--sab));inset-inline-start:calc(16px+var(--sal));width:150px;height:150px;pointer-events:auto;touch-action:none}
+#joyBase{position:absolute;inset:12px;border-radius:50%;border:2px solid rgba(127,166,201,.35);background:radial-gradient(circle at 50% 40%,rgba(22,32,47,.55),rgba(10,15,25,.66));box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+#joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(232,163,61,.92),rgba(110,74,22,.92));border:2px solid rgba(255,196,107,.6);box-shadow:0 4px 16px rgba(0,0,0,.6)}
+.tCluster{position:absolute;bottom:calc(16px+var(--sab));inset-inline-end:calc(14px+var(--sar));display:flex;align-items:flex-end;gap:10px}
+.tCol{display:flex;flex-direction:column;gap:10px;align-items:center}
+.tBtn{pointer-events:auto;touch-action:none;border-radius:50%;border:2px solid rgba(127,166,201,.4);color:var(--moon);background:radial-gradient(circle at 50% 35%,rgba(22,32,47,.82),rgba(10,15,25,.86));display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--fBody);font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.55);transition:transform .1s,border-color .15s}
+.tBtn:active,.tBtn.held{transform:scale(.92);border-color:var(--amber);color:var(--amber2)}
+.tBtn.big{width:88px;height:88px;border-color:rgba(232,163,61,.55)}
+.tBtn.big .lbl{font-size:.68em;line-height:1.3;padding:0 6px;text-align:center;color:var(--amber2)}
+.tBtn.big svg{width:26px;height:26px;fill:currentColor;margin-bottom:2px}
+.tBtn.mid{width:60px;height:60px}
+.tBtn.mid svg{width:21px;height:21px;fill:currentColor}
+.tBtn.toggled{border-color:var(--amber);color:var(--amber2);background:radial-gradient(circle at 50% 35%,rgba(232,163,61,.3),rgba(10,15,25,.9))}
+body.lefty #joyZone{inset-inline-start:auto;inset-inline-end:calc(16px+var(--sar))}
+body.lefty .tCluster{inset-inline-end:auto;inset-inline-start:calc(14px+var(--sal));flex-direction:row-reverse}
+#fade{position:absolute;inset:0;background:#020308;z-index:70;pointer-events:none;opacity:0;transition:opacity .45s}
+#fade.on{opacity:1;pointer-events:auto}
+#rotateHint{position:absolute;bottom:calc(8px+var(--sab));left:50%;transform:translateX(-50%);z-index:46;display:none;padding:7px 16px;border-radius:99px;font-size:.75em;font-weight:700;color:var(--moon);background:rgba(13,19,30,.92);border:1px solid var(--line2);cursor:pointer}
+#rotateHint.on{display:block}
+.helpCols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:600px){.helpCols{grid-template-columns:1fr}.asmGrid{grid-template-columns:1fr}}
+.helpCols h3{font-family:var(--fAr);font-size:.95em;color:var(--amber2);margin-bottom:8px}
+.helpCols ul{list-style:none}
+.helpCols li{font-size:.82em;color:var(--dim);line-height:2.1;padding-inline-start:16px;position:relative}
+.helpCols li::before{content:"›";position:absolute;inset-inline-start:0;color:var(--amber)}
+.keycap{display:inline-block;min-width:24px;padding:1px 7px;border-radius:6px;background:var(--surface2);border:1px solid var(--line2);border-bottom-width:2px;font-size:.72em;font-weight:800;color:var(--moon);text-align:center;direction:ltr}
+.pauseList{display:flex;flex-direction:column;gap:9px}
+.pauseList .mBtn{width:100%}
+#resetConfirm{display:none;gap:8px;align-items:center;font-size:.78em;color:#E8A0A0}
+#resetConfirm.on{display:flex}
+.credits p{font-size:.82em;color:var(--dim);line-height:2;margin-bottom:10px}
+.credits b{color:var(--moon)}
+@media(max-height:540px){
+.titleWrap{padding-top:calc(8px+var(--sat))}
+.tagline{margin:8px 0 12px;font-size:.78em}
+.menu{gap:6px}.mBtn{padding:9px 15px;font-size:.88em}
+h1.gameTitle{font-size:clamp(28px,6vw,50px)}.arTitle{font-size:clamp(17px,3.4vw,26px)}
+.titleFoot{margin-top:10px;font-size:.66em}
+#tools{top:calc(58px+var(--sat))}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<div id="topbar">
+  <div class="tbGroup">
+    <button class="iconBtn hidden" id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg></button>
+    <button class="iconBtn hidden" id="btnJournalTop" aria-label="Journal"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg></button>
+  </div>
+  <button class="iconBtn" id="btnMute" aria-label="Sound" aria-pressed="false">
+    <svg class="on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zm-2-7.6v2.1a5.6 5.6 0 0 1 0 11v2.1a7.7 7.7 0 0 0 0-15.2z"/></svg>
+    <svg class="off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm14.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7z"/></svg>
+  </button>
+</div>
+<div id="tools">
+  <div class="tool" id="toolLantern"><svg viewBox="0 0 24 24"><path d="M9 3h6v2h1a1 1 0 0 1 1 1v3a5 5 0 0 1-3 4.58V17h2v2H8v-2h2v-3.42A5 5 0 0 1 7 9V6a1 1 0 0 1 1-1h1V3zm1 4v2a2 2 0 1 0 4 0V7h-4z"/></svg></div>
+  <div class="tool" id="toolHook"><svg viewBox="0 0 24 24"><path d="M11 2h2v9a5 5 0 1 1-6 4.9l2 .4A3 3 0 1 0 11 11V2zM6 2h4v2H6z"/></svg></div>
+</div>
+<div id="objective"><span class="pill" id="objText"></span></div>
+<div id="machLamp"></div>
+<div id="prompt"><span class="pill"><span id="promptKey">E</span><span id="promptTxt"></span></span></div>
+<div id="toasts"></div>
+<div id="rotateHint">📱 <span data-s="rotate"></span></div>
+<div id="touchUI">
+  <div id="joyZone"><div id="joyBase"></div><div id="joyKnob"></div></div>
+  <div class="tCluster">
+    <div class="tCol">
+      <button class="tBtn mid" id="tBtnF" aria-label="Lantern"><svg viewBox="0 0 24 24"><path d="M9 3h6v2h1a1 1 0 0 1 1 1v3a5 5 0 0 1-3 4.58V17h2v2H8v-2h2v-3.42A5 5 0 0 1 7 9V6a1 1 0 0 1 1-1h1V3zm1 4v2a2 2 0 1 0 4 0V7h-4z"/></svg></button>
+      <button class="tBtn mid" id="tBtnC" aria-label="Crouch"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><path d="M12 8c-2 0-3.5 1.2-3.5 3v3l-3 4 1.6 1.2 2.9-3.7h4l2.9 3.7L18.5 18l-3-4v-3c0-1.8-1.5-3-3.5-3z"/></svg></button>
+    </div>
+    <div class="tCol">
+      <button class="tBtn mid" id="tBtnR" aria-label="Run"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M13.5 7.5 9 10l1 4-4 5 1.6 1.2L11 16l2-2 1 7h2l-1.2-8.5-1.3-3 2.5 1.5 3-1.5-.9-1.8-2.1 1L13.5 7.5z"/></svg></button>
+      <button class="tBtn mid" id="tBtnJ" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 3l5 5h-3v6h-4V8H7l5-5zM5 19h14v2H5z"/></svg></button>
+    </div>
+    <button class="tBtn big" id="tBtnE"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10l1 .2V4.5a1.5 1.5 0 0 1 3 0V11l1 .3V7.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.6 15a1.6 1.6 0 0 1 2.6-1.8L9 15.5V11z"/></svg><span class="lbl" id="tBtnELbl">E</span></button>
+  </div>
+</div>
+<div id="introUI"><div id="introCount"></div><div id="introLine"></div><button class="btn ghost small" id="btnSkip" data-s="skip"></button></div>
+<div id="cineUI"><div id="cineLine"></div><button class="btn ghost small" id="btnCineSkip" data-s="skip"></button></div>
+
+<div class="screen on" id="scrTitle"><div class="scrim"></div>
+  <div class="titleWrap scroll">
+    <div class="kicker" data-s="kicker"></div>
+    <h1 class="gameTitle">THE HOLLOW</h1>
+    <div class="arTitle" data-s="arTitle"></div>
+    <p class="tagline" data-s="tagline"></p>
+    <div class="menu">
+      <button class="mBtn" id="btnContinue"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-s="continue"></span><span class="sub" id="contInfo"></span></button>
+      <button class="mBtn hero" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3c1.8-1.2 3-3.3 3-5.7a7 7 0 0 0-7-7zM9 20h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1z"/></svg><span data-s="newGame"></span></button>
+      <button class="mBtn" id="btnChapters"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span data-s="chapters"></span><span class="sub" id="chProgress"></span></button>
+      <button class="mBtn" id="btnSettings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.2 1.3.3 2.5-2.4.8-1 2.3-2.5-.4L12 21l-1.2-2.5-2.5.4-1-2.3-2.4-.8.3-2.5L3 12l2.2-1.3-.3-2.5 2.4-.8 1-2.3 2.5.4L12 3l1.2 2.5 2.5-.4 1 2.3 2.4.8-.3 2.5L21 12z"/></svg><span data-s="settings"></span></button>
+      <button class="mBtn" id="btnHelp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm1.8-6.2-.9.9c-.7.7-.9 1.3-.9 2.3h-2v-.5c0-.8.3-1.5.9-2.1l1.2-1.3c.4-.4.6-.9.6-1.4a2 2 0 1 0-4 0H8a4 4 0 1 1 8 0c0 .8-.3 1.5-.8 2.1z"/></svg><span data-s="help"></span></button>
+      <button class="mBtn" id="btnCredits"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4zm0 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm0 6.5c2 0 4 1 4 2.5V17H8v-1c0-1.5 2-2.5 4-2.5z"/></svg><span data-s="credits"></span></button>
+    </div>
+    <div id="completedBadge" data-s="completedBadge"></div>
+    <div class="titleFoot"><span data-s="foot1"></span><span class="dot">◆</span><span data-s="foot2"></span><br><span data-s="foot3"></span></div>
+  </div>
+</div>
+
+<div class="screen" id="scrDiff"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="diffTitle"></h2></div>
+  <div class="pBody scroll"><div class="diffGrid">
+    <div class="dCard" data-diff="easy"><div class="dIco">🕯️</div><h3 data-s="easy"></h3><p data-s="easyD"></p></div>
+    <div class="dCard sel" data-diff="normal"><div class="dIco">🗝️</div><h3 data-s="normal"></h3><p data-s="normalD"></p></div>
+    <div class="dCard" data-diff="hard"><div class="dIco">🌑</div><h3 data-s="hard"></h3><p data-s="hardD"></p></div>
+  </div><p class="pzHint" id="diffNote" style="margin-top:16px"></p></div>
+  <div class="pFoot"><button class="btn ghost" id="btnDiffBack" data-s="back"></button><button class="btn primary" id="btnDiffStart" data-s="start"></button></div>
+</div></div>
+
+<div class="screen" id="scrSettings"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="settings"></h2></div>
+  <div class="pBody scroll">
+    <div class="sRow"><label data-s="audioMaster"></label><input type="range" id="rngMaster" min="0" max="100" value="80"></div>
+    <div class="sRow"><label data-s="audioMusic"></label><input type="range" id="rngMusic" min="0" max="100" value="70"></div>
+    <div class="sRow"><label data-s="audioSfx"></label><input type="range" id="rngSfx" min="0" max="100" value="85"></div>
+    <div class="sRow"><label data-s="language"></label><select id="selLang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+    <div class="sRow"><label data-s="textSize"></label><select id="selText"><option value="0.9">S</option><option value="1">M</option><option value="1.15">L</option><option value="1.3">XL</option></select></div>
+    <div class="sRow"><label data-s="difficulty"></label><select id="selDiff"><option value="easy" data-s="easy"></option><option value="normal" data-s="normal"></option><option value="hard" data-s="hard"></option></select></div>
+    <div class="sRow"><label><span data-s="touchControls"></span><span class="hint" data-s="touchHint"></span></label><div class="tgl" id="tglTouch"></div></div>
+    <div class="sRow"><label data-s="leftHanded"></label><div class="tgl" id="tglLeft"></div></div>
+    <div class="sRow"><label><span data-s="reduceFx"></span><span class="hint" data-s="reduceFxHint"></span></label><div class="tgl" id="tglFx"></div></div>
+    <div class="sRow"><label><span data-s="subs"></span><span class="hint" data-s="subsHint"></span></label><div class="tgl on" id="tglSubs"></div></div>
+    <div class="sRow"><label data-s="fpsLimit"></label><select id="selFps"><option value="60">60</option><option value="45">45</option><option value="30">30</option></select></div>
+    <div class="sRow"><label data-s="resetSave"></label><div style="display:flex;gap:8px;align-items:center">
+      <div id="resetConfirm"><span data-s="resetConfirm"></span><button class="btn danger small" id="btnResetYes" data-s="yes"></button><button class="btn ghost small" id="btnResetNo" data-s="no"></button></div>
+      <button class="btn danger small" id="btnResetSave" data-s="resetSave"></button></div></div>
+  </div>
+  <div class="pFoot"><button class="btn primary" id="btnSettingsBack" data-s="back"></button></div>
+</div></div>
+
+<div class="screen" id="scrHelp"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="help"></h2></div>
+  <div class="pBody scroll"><div class="helpCols" id="helpBody"></div></div>
+  <div class="pFoot"><button class="btn primary" id="btnHelpBack" data-s="back"></button></div>
+</div></div>
+
+<div class="screen" id="scrCredits"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="credits"></h2></div>
+  <div class="pBody scroll credits" id="creditsBody"></div>
+  <div class="pFoot"><button class="btn primary" id="btnCreditsBack" data-s="back"></button></div>
+</div></div>
+
+<div class="screen" id="scrChapters"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="chapters"></h2></div>
+  <div class="pBody scroll" id="chList"></div>
+  <div class="pFoot"><button class="btn primary" id="btnChBack" data-s="back"></button></div>
+</div></div>
+
+<div class="screen" id="scrPause"><div class="scrim"></div><div class="panel" style="width:min(94vw,430px)">
+  <div class="pHead"><h2 data-s="pauseTitle"></h2><span id="pauseCh" style="font-size:.75em;color:var(--faint)"></span></div>
+  <div class="pBody"><div class="pauseList">
+    <button class="mBtn" id="btnResume"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-s="resume"></span></button>
+    <button class="mBtn" id="btnJournal"><svg viewBox="0 0 24 24"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg><span data-s="journal"></span></button>
+    <button class="mBtn" id="btnPauseHelp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm1.8-6.2-.9.9c-.7.7-.9 1.3-.9 2.3h-2v-.5c0-.8.3-1.5.9-2.1l1.2-1.3c.4-.4.6-.9.6-1.4a2 2 0 1 0-4 0H8a4 4 0 1 1 8 0c0 .8-.3 1.5-.8 2.1z"/></svg><span data-s="help"></span></button>
+    <button class="mBtn" id="btnPauseSettings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2.2 1.3.3 2.5-2.4.8-1 2.3-2.5-.4L12 21l-1.2-2.5-2.5.4-1-2.3-2.4-.8.3-2.5L3 12l2.2-1.3-.3-2.5 2.4-.8 1-2.3 2.5.4L12 3l1.2 2.5 2.5-.4 1 2.3 2.4.8-.3 2.5L21 12z"/></svg><span data-s="settings"></span></button>
+    <button class="mBtn" id="btnRestartCp"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span data-s="restartCp"></span></button>
+    <button class="mBtn" id="btnQuit"><svg viewBox="0 0 24 24"><path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8V3zM4 12l4-4v3h7v2H8v3l-4-4z"/></svg><span data-s="saveQuit"></span></button>
+  </div></div>
+</div></div>
+
+<div class="screen" id="scrJournal"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="journal"></h2></div>
+  <div class="tabs"><div class="tab on" id="tabMem" data-s="tabMem"></div><div class="tab" id="tabEvid" data-s="tabEvid"></div></div>
+  <div class="pBody scroll" id="jList"></div>
+  <div class="pFoot"><button class="btn primary" id="btnJBack" data-s="back"></button></div>
+</div></div>
+
+<div class="screen" id="puzzle"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="puzzleTitle"></h2><button class="btn ghost small" id="btnPzClose" data-s="close"></button></div>
+  <div class="pBody"><p class="pzNote" data-s="puzzleNote"></p><div class="pzSlots" id="pzSlots"></div><div class="pzGrid" id="pzBtns"></div><div class="pzHint" id="pzHint"></div></div>
+</div></div>
+
+<div class="screen" id="assembly"><div class="scrim"></div><div class="panel">
+  <div class="pHead"><h2 data-s="asmTitle"></h2><button class="btn ghost small" id="btnAsmClose" data-s="close"></button></div>
+  <div class="pBody scroll"><p class="pzNote" data-s="asmNote"></p><div class="asmGrid" id="asmGrid"></div><div class="pzHint" id="asmHint"></div></div>
+  <div class="pFoot"><button class="btn ghost" id="btnAsmReset" data-s="asmReset"></button><button class="btn primary" id="btnAsmSend" data-s="asmSend"></button></div>
+</div></div>
+
+<div class="screen" id="scrEnd"><div class="scrim"></div><div class="panel">
+  <div class="pBody scroll" style="padding-top:26px">
+    <div class="endKicker" id="endKicker"></div><div class="endTitle" id="endTitle"></div>
+    <p class="endSub" id="endSub"></p><div class="statGrid" id="endStats"></div>
+    <div class="endStinger" id="endStinger"></div><p class="endTeaser" id="endTeaser"></p>
+  </div>
+  <div class="pFoot" style="justify-content:center">
+    <button class="btn ghost" id="btnMenu" data-s="mainMenu"></button>
+    <button class="btn ghost" id="btnReplay" data-s="replay"></button>
+    <button class="btn primary" id="btnNextCh" data-s="nextCh"></button>
+  </div>
+</div></div>
+<div id="fade"></div>
+</div>
+<noscript><div style="position:fixed;inset:0;background:#07090F;color:#D8E2EE;display:flex;align-items:center;justify-content:center;font-family:Tahoma">JavaScript required / يتطلب تفعيل جافاسكربت</div></noscript>
+<script>
+(function(){'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
+function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const fmtTime=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const arNum=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const num=n=>G.lang==='ar'?arNum(n):String(n);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+const STR={ar:{
+kicker:"نموذج ويب أولي · ليس نسخة Unity",arTitle:"ذاكرة الظلام",
+tagline:"استيقظتَ ولا تذكر اسمك. على معصمك <b>E-017</b>. في <b>دار الصمت</b> مفاتيح تُرنّ وصاحبها يسمع كل شيء، وفي <b>مصنع الأجساد</b> ماكينةٌ ترى حركتك ولا ترى سكونك. فتّش، اختبئ، حلّ، اهرب — واجمع قطع الرسمة.",
+continue:"متابعة",newGame:"لعبة جديدة",chapters:"الفصول",settings:"الإعدادات",help:"كيفية اللعب",credits:"الشكر والتراخيص",
+foot1:"الفصل ١: دار الصمت · الفصل ٢: مصنع الأجساد",foot2:"٢٥–٣٥ دقيقة",foot3:"يعمل دون إنترنت · الهاتف والحاسوب · v3.1",
+completedBadge:"✓ أكملت الفصلين — الاستيقاظ التالي: E-018",
+diffTitle:"اختر الصعوبة",easy:"سهل",normal:"عادي",hard:"صعب",
+easyD:"حواس ضعيفة (×0.75)، تلميحات تلقائية، سماحية أطول قبل المطاردة.",
+normalD:"حواس متوسطة، التلميح عند الطلب، فروق دقيقة.",
+hardD:"حواس حادة (×1.25)، بلا تلميحات، ثانية السماح أقصر.",
+diffNote:"يمكن تغيير الصعوبة لاحقاً من الإعدادات دون فقدان التقدم.",
+start:"ابدأ الاستيقاظ",back:"رجوع",close:"إغلاق",skip:"تخطي ⏭",
+audioMaster:"الصوت العام",audioMusic:"الموسيقى والأجواء",audioSfx:"المؤثرات",language:"اللغة",textSize:"حجم النص",difficulty:"الصعوبة",
+touchControls:"أزرار اللمس",touchHint:"تظهر تلقائياً على الأجهزة اللمسية",leftHanded:"وضع اليد اليسرى",
+reduceFx:"تقليل الوميض والاهتزاز",reduceFxHint:"راحة للعين وحساسية الضوء",
+subs:"بديل بصري للأصوات",subsHint:"مؤشر اتجاه الخطر وترجمة نصية للإشارات الصوتية",
+fpsLimit:"حد الإطارات",resetSave:"مسح الحفظ",resetConfirm:"متأكد؟",yes:"نعم",no:"لا",
+pauseTitle:"إيقاف مؤقت",resume:"استئناف",journal:"سجل الذكريات",restartCp:"العودة لآخر نقطة حفظ",saveQuit:"حفظ وخروج",
+mainMenu:"القائمة",replay:"إعادة الفصل",nextCh:"الفصل التالي",
+tabMem:"الذكريات",tabEvid:"الأدلة",jEmpty:"لا شيء بعد… فتّش المكان، وأضئ ما يستحق الضوء.",
+fragDesc:"سبع قطع ممزقة من رسمة واحدة: وجه سلمى كما رسمته ميرا.",
+frag1:"القطعة ١ — داخل دمية القمر",frag2:"القطعة ٢ — خلف الدمية المغمضة العينين",fragLocked:"لم تُعثر عليها بعد",
+puzzleTitle:"لوحة المفاتيح الكهربائية",puzzleNote:"أربعة مفاتيح بأربعة رموز. رتّبها كما تعدّ الدمى… من الواحد إلى الأربعة.",
+pzEasy:"الدمى كشفت: القمر ١، الحصان ٢، القارب ٣، المفتاح ٤.",pzWrong:"خطأ! سقط القاطع بصوت معدني…",pzRight:"عادت الكهرباء!",
+pzN:"دقتان على الأنبوب قد تساعدان… أو أُرِ الدمى ضوء مصباحك.",pzH:"لا تلميحات في الصعب. الدمى تعرف الترتيب.",
+dollMoon:"القمر",dollHorse:"الحصان",dollBoat:"القارب",dollKey:"المفتاح",
+asmTitle:"لوحة نادية — تجميع دمية",asmNote:"الحسّاس يطلب: جذعاً بوزن محدد، رأساً لا ينظر، وبطاقة باسم صاحبة الوجه.",
+asmTorso:"الجذع",asmHead:"الرأس",asmCard:"البطاقة",asmReset:"تفريغ",asmSend:"أرسل على السير",
+asmNeed:"اختر الجذع والرأس والبطاقة أولاً.",asmNoCard:"البطاقة الصحيحة غير معك — فتّش مشغل نادية.",
+asmWrong:"رفض الحسّاس الدمية. صوت السير جذب الخيّاط!",asmRight:"قُبلت الدمية… بوابة الفحص تنفتح.",
+cardNone:"بلا بطاقة",cardSalma:"بطاقة: سلمى",cardE017:"بطاقة: E-017",headOpen:"عينان مفتوحتان",headClosed:"عينان مغمضتان",headCracked:"وجه مشقوق",
+ch1:"دار الصمت",ch2:"مصنع الأجساد",ch3:"المدينة الغارقة",ch4:"المستشفى الأبيض",ch5:"مدينة الساعات",ch6:"الغابة التي تتذكر",ch7:"قلب الفراغ",
+ch1d:"دار أيتام مهجورة… والحارس يسمع كل شيء.",ch2d:"خطوط تجميع ووجوه لا تتطابق… والخيّاط يرى الحركة.",
+chOpen:"متاح",chDone:"مكتمل ✓",chSoon:"قريباً",chLocked:"أكمل الفصل السابق",
+rotate:"تجربة أفضل بالوضع الأفقي — اضغط للإخفاء",
+saved:"✓ حُفظ التقدم",added:"🕮 أضيف إلى السجل",evidence:"✦ قطعة دليل",relief:"نجوت… إنه يبتعد.",
+hideNow:"مفاتيح تقترب — اختبئ تحت السرير!",captureLine:"مفاتيح… يد باردة… ثم ظلام.",resetLine:"أعادك إلى حيث كنت. كأن شيئاً لم يكن.",
+jam:"المفتاح لا يدور… شيء ما يمسك القفل من الداخل.",noReply:"دقتان… ثم صمت. لا رد هذه المرة.",
+lanternGot:"🕯 مصباح الذاكرة — F",hookGot:"🪝 الخطاف المغناطيسي — يُستعمل تلقائياً عند الرافعة",coverOpen:"الغطاء انفتح!",
+cueKeys:"🗝 مفاتيح قريبة",cueSew:"🧵 ماكينة خياطة قريبة",
+oldSave:"وجدت حفظاً من نموذج أقدم (v1) وهو غير متوافق. تُرك كما هو ولم يُحذف.",
+nextChapter:"انتقلت إلى الفصل التالي",
+objWake:"استيقظ… تفقد الغرفة",objLantern:"تفقد ما تحت السرير",objExit:"اخرج إلى الممر بهدوء",objExplore:"فتّش الدار عن طريقة لإعادة الكهرباء",
+objPanel:"شغّل لوحة المفاتيح بالترتيب الصحيح (المغسلة)",objOffice:"ادخل مكتب المراقبة وخذ مفتاح القبو",objAlarm:"اهرب! إلى الباب المفتوح في الممر الشرقي!",
+objIsoSpoon:"فتّش فراش السرير",objIsoBed:"اسحب السرير تحت الفتحة — حين تبتعد المفاتيح فقط",objIsoCover:"اصعد السرير وافتح غطاء التهوية",objIsoDuct:"ازحف عبر المجرى (استمر يميناً)",
+objBasement:"انزل إلى القبو",objMemory:"اتبع الصوت…",objMonitor:"انظر إلى شاشة المراقبة",
+obj2Dock:"اعبر رصيف التحميل… خذ ما ينفعك",obj2Hook:"استعمل الخطاف على الرافعة واسحب الثقل",obj2Bridge:"اعبر وثبّت الخطاف في المرساة المقابلة",
+obj2Cross:"اعبر الجسر إلى مخزن الوجوه",obj2Faces:"فتّش مخزن الوجوه بمصباحك",obj2Asm:"اجمع دمية تخدع حسّاس البوابة (مشغل نادية)",
+obj2Gate:"اعبر بوابة الفحص",obj2Net:"تأرجح ثلاث مرات على الإيقاع حتى تبلغ المقص",obj2Mem:"اقترب من الرسمة",
+prBedLantern:"تفقد تحت السرير",prHide:"اختبئ تحت السرير",prCloset:"اختبئ في الخزانة",prTable:"اختبئ تحت الطاولة",prPantry:"اختبئ في المؤن",prBench:"اختبئ خلف المقعد",
+prCrate:"اختبئ خلف الصندوق",prBelt:"اختبئ تحت السير",prShelf:"اختبئ خلف الرف",prCab:"اختبئ في الدولاب",prUnhide:"اخرج من المخبأ",
+prTally:"تفقد العلامات المحفورة",prWindow:"انظر من النافذة",prDoll:"تفقد الدمية",prDollLit:"أضئ المصباح أولاً (F)",
+prPanel:"لوحة المفاتيح",prPipe:"ادق على الأنبوب دقتين",prDrawings:"أضئ رسومات آدم",prRecorder:"شغّل التسجيل",prLedger:"اقرأ سجلات التبني",
+prScratch:"اقرأ الخدوش على الجدار",prKey:"خذ مفتاح القبو",prDoor108:"الباب مقفل الآن!",prBasement:"افتح باب القبو",prBasementNo:"مقفل — تحتاج مفتاحاً",
+prMattress:"فتّش الفراش",prDrag:"اسحب السرير (استمر بالضغط)",prClimb:"اصعد على السرير",prCover:"افتح الغطاء بالملعقة (استمر بالضغط)",prCoverNo:"تحتاج ملعقة — فتّش الفراش",
+prEnterDuct:"ادخل المجرى",prMonitor:"انظر إلى الشاشة",prMoon2:"تفقد دمية القمر ثانيةً",prMarks18:"علامة جديدة…!",
+prHookTake:"خذ الخطاف المغناطيسي",prNote:"اقرأ ورقة نادية",prCrane:"علّق الخطاف في الثقل",prCranePull:"اسحب الثقل (استمر بالضغط)",prAnchor:"ثبّت الخطاف في المرساة",
+prNoHook:"تحتاج الخطاف — عد إلى الرصيف",prFaces:"تفقد رفّ الوجوه",prFacesLit:"أضئ المصباح لترى الوجوه (F)",prCard:"خذ البطاقة",prAsm:"لوحة تجميع الدمية",
+prLamp:"شغّل الكشّاف (يجمّد الخيّاط)",prGateNo:"مغلقة — الحسّاس يطلب دمية",prNet:"تأرجح (اضغط في المنطقة المضيئة)",prMem2:"اقترب من الرسمة",
+reveal:"ظل الدمية يرفع",fingers:"أصابع",
+mira1:"تفقد ما تحت سريرك… الضوء الصغير.",mira2:"الدمى تعدّ يا نون. أَرِها ضوءك.",mira3:"عدّ مثلي… واحد، اثنان، ثلاثة، أربعة.",mira4:"خذ المفتاح… ثم اركض ولا تلتفت.",
+mira6:"الباب الثقيل… مفتاحك معك.",mira2a:"تحرّك حين تدور الآلات. تجمّد حين تصمت.",mira2b:"الوزن على ورقتها… والرأس الذي لا ينظر.",mira2c:"ثلاث تأرجحات… على الإيقاع.",
+salim1:"«التسجيل الأول: إن كنت تسمعني… فلا تثق بباب فُتح وحده.»",salim2:"«التسجيل الثاني: الحارس لم يكن يقفل الأبواب عليكم. كان يقفلها عنهم.»",
+salim3:"«التسجيل الثالث: صنعنا مئة وجه. ولم يرضَ عن واحد.»",
+ledger:"سجلات «التبني»: نفس الختم، نفس التاريخ، اثنا عشر اسماً… لا عائلات. الأرقام مزوّرة.",
+scratch:"خدوش بخط يشبه خطك: «لا تصدق الباب المفتوح». وفي الزاوية أصابع صغيرة مرسومة.",
+nadiaNote:"ورقة نادية: «الجذع ٣٢ كغ على ميزاني. الرأس الذي لا ينظر. البطاقة باسمها. لا ترسلوا غيره.»",
+memoryLine:"يدان صغيرتان متشابكتان… وصوت يقول: «لا تترك يدي».",
+memory2Line:"رسمة أخ مرسومة بيد صغيرة، وتحتها كلمة واحدة: «نون».",
+monitorLine:"ولد نائم في مكان أبيض… على معصمه E-017. هذا… أنا؟",
+stingerLine:"في غرفتك… علامة ثامنة عشرة محفورة حديثاً. غبارها ما زال يتساقط.",
+stinger2Line:"عند المخرج… الدمية التي صنعتها جالسة. ترتدي معطفك.",
+windowLine:"قمر بارد خلف زجاج متسخ. لا أحد في الفناء.",tallyLine:"ست عشرة علامة محفورة على الجدار. بخط… يشبه خطي.",
+marks18Line:"علامة ثامنة عشرة. الخدش حديث… من يحفرها؟",
+adamLine:"رسومات آدم: أطفال، وقطار، وبيت تحت شجرة. آخر رسوماته تشير إلى الغابة.",
+spoonLine:"ملعقة صدئة مخبأة في الفراش. تنفع كمفكّ.",keyGot:"مفتاح القبو النحاسي — ثقيل وبارد.",
+alarmLine:"إنذار! المفاتيح تركض خلفك!",doorLockedLine:"كان مفتوحاً… أقفلوه! من الداخل!",
+tailorAlert:"الخيّاط رأى حركتك!",frozen:"الخيّاط متجمّد تحت الكشّاف",maskOn:"الآلات تدور — حركتك مخفيّة",maskOff:"الآلات توقفت — تجمّد!",
+netHit:"تأرجحة!",netMiss:"أخطأت الإيقاع",netDone:"بلغت المقص! الخيوط تنقطع…",netFail:"أمسك بك من جديد. استمع للإيقاع.",
+fell:"سقطت في الفراغ… أعادك إلى الحافة.",bridgeUp:"الجسر ارتفع — اعبر وثبّت الخطاف",latchDone:"الجسر مثبّت",
+hookAttach:"الخطاف تشبّث بالثقل",weightUp:"الثقل ارتفع",spotOn:"الكشّاف اشتعل",cardGot:"🪪 بطاقة باسم سلمى",
+endKicker1:"نهاية الفصل الأول",endKicker2:"نهاية الفصل الثاني",endTitle1:"دار الصمت — اكتمل",endTitle2:"مصنع الأجساد — اكتمل",
+endSub1:"نزلتَ إلى القبو… ووجدت أول ذكرى. لكن أحداً ما عدّ العلامات قبلك.",
+endSub2:"خرجت من المشغل… ومعك اسمٌ نادتك به طفلةٌ لا تتذكرها.",
+endTime:"الزمن",endCaptures:"مرات الأسر",endEvidence:"الأدلة",endDiff:"الصعوبة",
+endTeaser1:"التالي — مصنع الأجساد: خطوط تجميع تخبئ أشخاصاً بوجه واحد. متاح الآن في هذا النموذج.",
+endTeaser2:"التالي — المدينة الغارقة: ساعة المحطة متوقفة عند 3:17، والماء يسمع خطواتك. لم تُبنَ بعد.",
+ngLine:"استيقاظ جديد: ١٧ علامة على الجدار… وسوارك الآن E-018.",
+helpMoveT:"التحكم",helpStealthT:"التسلل",helpRulesT:"قواعد عادلة",helpTipsT:"نصائح",storageFail:"الحفظ غير متاح في هذا المتصفح",contInfoCp:"نقطة",
+isoCaught:"أمسك بك وأعادك إلى العزل. استمع للمفاتيح جيداً.",ductDrop:"سقطتَ في الممر الشرقي. الحارس يبحث تحتك…",basementEnter:"انغلق الباب خلفك. المفاتيح تتلاشى…",
+evid1:"داخل دمية القمر: قصاصة ممزقة… وجه فتاة بريشة طفلة.",evid2:"خلف الدمية الوحيدة المغمضة العينين: قصاصة ثانية من الرسمة نفسها.",
+creditsT:"أصول أصلية بالكامل",
+creditsB:"كل الرسوم والتحريك والأصوات في هذا النموذج <b>مولّدة برمجياً داخل الملف</b>: لا صور، لا ملفات صوت، لا مكتبات خارجية. الشخصيات والوحوش والقصة والعالم أصلية لمشروع THE HOLLOW.",
+creditsF:"الخطوط: Cairo وReem Kufi وCinzel عبر Google Fonts برخصة SIL Open Font License، مع بدائل نظام تعمل دون إنترنت.",
+creditsP:"الخصوصية: لا يجمع هذا النموذج بيانات ولا يتصل بأي خادم. الحفظ والإعدادات في متصفحك فقط (localStorage) ويمكن مسحهما من الإعدادات.",
+creditsC:"المحتوى: رعب نفسي بلا دموية ولا تصوير أذى للأطفال. الفشل إظلام وصوت ثم إعادة. مناسب لـ 16+.",
+creditsN:"تنبيه: هذا نموذج ويب ثنائي الأبعاد لتجربة التصميم على الهاتف، وليس لعبة Unity ثلاثية الأبعاد الموصوفة في وثيقة التصميم.",
+helpMove:[["A / D أو الأسهم","الحركة"],["Shift (استمرار)","ركض — ٦ ثوانٍ ثم لهاث"],["C","انحناء / قف"],["Space","قفز"],["E","تفاعل / اضغط مطولاً للسحب والفتح"],["F","مصباح الذاكرة"],["J","السجل"],["Esc","إيقاف / تخطي"],["M","كتم الصوت"]],
+helpStealth:["الفصل ١ — الحارس: يسمع الركض ١٢م، المشي ٦م، الانحناء ٢م، ويرى ٨م داخل فانوسه فقط.","الفصل ٢ — الخيّاط: يرى الحركة ١٠م ولا يرى الساكن. تحرّك حين تدور الآلات، وتجمّد حين تتوقف.","الكشّاف يجمّد الخيّاط ٣ ثوانٍ. شغّله من مقابض الجدار.","الزجاج المكسور يفضحك إلا وأنت منحنٍ. والوقوع في الفراغ يعيدك للحافة.","الاختباء آمن… ما لم يرك تدخل المخبأ.","الخطاف أداة تُستعمل تلقائياً عند الرافعة، لا تحتاج زراً."],
+helpRules:["كل كشف يبدأ بإنذار: صوت، ثم التفاتة، ثم ثانية سماح.","الأسر ليس موتاً: ستُحبس… وستهرب بلعبة تفاعل قصيرة.","حفظ تلقائي عند كل إنجاز ونقطة عادلة.","لا دموية ولا أذى مصوّر — الفشل إظلام وصوت ثم إعادة."],
+helpTips:["أضئ الدمى الأربع لتعرف ترتيب لوحة الكهرباء.","اسحب الثقل حتى يرتفع الجسر، ثم اعبر وثبّت الخطاف.","وزن الجذع على ورقة نادية، والرأس الصحيح لا ينظر، والبطاقة من المشغل.","راقب أصابع نوح وسهم الخطر: يعدّ ويشير كلما اقترب الخطر."]
+},en:{
+kicker:"WEB PROTOTYPE · NOT THE UNITY BUILD",arTitle:"Memory of Darkness",
+tagline:"You wake with no name. On your wrist: <b>E-017</b>. In the <b>House of Silence</b> keys jingle and their keeper hears everything; in the <b>Body Factory</b> a machine sees your motion but never your stillness. Search, hide, solve, escape — gather the torn pieces.",
+continue:"Continue",newGame:"New Game",chapters:"Chapters",settings:"Settings",help:"How to Play",credits:"Credits & Licenses",
+foot1:"Ch.1 House of Silence · Ch.2 Body Factory",foot2:"25–35 minutes",foot3:"Offline · Phone & PC · v3.1",
+completedBadge:"✓ Both chapters complete — next awakening: E-018",
+diffTitle:"Choose Difficulty",easy:"Easy",normal:"Normal",hard:"Hard",
+easyD:"Weak senses (×0.75), automatic hints, longer grace before a chase.",
+normalD:"Average senses, hints on request, subtle tells.",
+hardD:"Sharp senses (×1.25), no hints, shorter grace.",
+diffNote:"Difficulty can be changed later in Settings without losing progress.",
+start:"Begin the Awakening",back:"Back",close:"Close",skip:"Skip ⏭",
+audioMaster:"Master Volume",audioMusic:"Music & Ambience",audioSfx:"Effects",language:"Language",textSize:"Text Size",difficulty:"Difficulty",
+touchControls:"Touch Controls",touchHint:"Auto-shown on touch devices",leftHanded:"Left-handed Layout",
+reduceFx:"Reduce Flicker & Shake",reduceFxHint:"Eye comfort / photosensitivity",
+subs:"Visual Sound Cues",subsHint:"Danger direction indicator + subtitles for audio cues",
+fpsLimit:"Frame Limit",resetSave:"Erase Save",resetConfirm:"Sure?",yes:"Yes",no:"No",
+pauseTitle:"Paused",resume:"Resume",journal:"Memory Journal",restartCp:"Return to Checkpoint",saveQuit:"Save & Quit",
+mainMenu:"Menu",replay:"Replay Chapter",nextCh:"Next Chapter",
+tabMem:"Memories",tabEvid:"Evidence",jEmpty:"Nothing yet… search the place, and light what deserves light.",
+fragDesc:"Seven torn pieces of one drawing: Salma's face as Mira drew it.",
+frag1:"Piece 1 — inside the moon doll",frag2:"Piece 2 — behind the closed-eyed doll",fragLocked:"Not found yet",
+puzzleTitle:"Breaker Panel",puzzleNote:"Four switches, four symbols. Order them as the dolls count… one through four.",
+pzEasy:"Dolls revealed: Moon 1, Horse 2, Boat 3, Key 4.",pzWrong:"Wrong! The breaker fell with a clang…",pzRight:"Power restored!",
+pzN:"Two knocks on the pipe may help… or show the dolls your lantern.",pzH:"No hints on Hard. The dolls know the order.",
+dollMoon:"Moon",dollHorse:"Horse",dollBoat:"Boat",dollKey:"Key",
+asmTitle:"Nadia's Bench — Doll Assembly",asmNote:"The sensor demands: a torso of a set weight, a head that does not look, and a card in her name.",
+asmTorso:"Torso",asmHead:"Head",asmCard:"Card",asmReset:"Clear",asmSend:"Send on the belt",
+asmNeed:"Pick a torso, a head and a card first.",asmNoCard:"You don't carry the right card — search Nadia's workshop.",
+asmWrong:"The sensor rejected it. The belt noise drew the Tailor!",asmRight:"Doll accepted… the Inspection Gate opens.",
+cardNone:"No card",cardSalma:"Card: Salma",cardE017:"Card: E-017",headOpen:"Open eyes",headClosed:"Closed eyes",headCracked:"Cracked face",
+ch1:"House of Silence",ch2:"Body Factory",ch3:"Drowned City",ch4:"White Hospital",ch5:"City of Clocks",ch6:"The Forest That Remembers",ch7:"Heart of the Hollow",
+ch1d:"An abandoned orphanage… and the Watcher hears everything.",ch2d:"Assembly lines and faces that never match… the Tailor sees motion.",
+chOpen:"Playable",chDone:"Complete ✓",chSoon:"Soon",chLocked:"Finish the previous chapter",
+rotate:"Best played in landscape — tap to dismiss",
+saved:"✓ Progress saved",added:"🕮 Added to journal",evidence:"✦ Evidence piece",relief:"You survived… he's moving away.",
+hideNow:"Keys approaching — hide under the bed!",captureLine:"Keys… a cold hand… then darkness.",resetLine:"He carried you back. As if nothing happened.",
+jam:"The key won't turn… something holds the lock from inside.",noReply:"Two knocks… then silence. No answer this time.",
+lanternGot:"🕯 Memory Lantern — F",hookGot:"🪝 Magnetic Hook — used automatically at the crane",coverOpen:"The cover is open!",
+cueKeys:"🗝 Keys nearby",cueSew:"🧵 Sewing machine nearby",
+oldSave:"An older prototype save (v1) was found and is incompatible. It was left untouched.",
+nextChapter:"Moved on to the next chapter",
+objWake:"Wake up… search the room",objLantern:"Check under the bed",objExit:"Slip into the corridor quietly",objExplore:"Search the house for a way to restore power",
+objPanel:"Throw the breakers in the right order (Laundry)",objOffice:"Enter the Surveillance Office, take the basement key",objAlarm:"RUN! To the open door in the east corridor!",
+objIsoSpoon:"Search the mattress",objIsoBed:"Drag the bed under the vent — only when the keys recede",objIsoCover:"Climb the bed and open the vent cover",objIsoDuct:"Crawl through the duct (keep moving right)",
+objBasement:"Descend to the basement",objMemory:"Follow the voice…",objMonitor:"Look at the surveillance screen",
+obj2Dock:"Cross the loading dock… take what helps",obj2Hook:"Use the hook on the crane and pull the weight",obj2Bridge:"Cross and latch the hook into the far anchor",
+obj2Cross:"Cross the bridge to Face Storage",obj2Faces:"Search Face Storage with your lantern",obj2Asm:"Build a doll to fool the gate sensor (Nadia's Workshop)",
+obj2Gate:"Pass the Inspection Gate",obj2Net:"Swing three times on the beat to reach the scissors",obj2Mem:"Approach the drawing",
+prBedLantern:"Check under the bed",prHide:"Hide under the bed",prCloset:"Hide in the closet",prTable:"Hide under the table",prPantry:"Hide in the pantry",prBench:"Hide behind the bench",
+prCrate:"Hide behind the crate",prBelt:"Hide under the belt",prShelf:"Hide behind the shelf",prCab:"Hide in the cabinet",prUnhide:"Leave hiding spot",
+prTally:"Examine the carved marks",prWindow:"Look out the window",prDoll:"Examine the doll",prDollLit:"Light the lantern first (F)",
+prPanel:"Breaker panel",prPipe:"Knock twice on the pipe",prDrawings:"Light Adam's drawings",prRecorder:"Play the recording",prLedger:"Read the adoption ledger",
+prScratch:"Read the scratches on the wall",prKey:"Take the basement key",prDoor108:"The door is locked now!",prBasement:"Unlock the basement door",prBasementNo:"Locked — you need a key",
+prMattress:"Search the mattress",prDrag:"Drag the bed (hold)",prClimb:"Climb onto the bed",prCover:"Unscrew the cover with the spoon (hold)",prCoverNo:"You need a spoon — search the mattress",
+prEnterDuct:"Enter the duct",prMonitor:"Look at the screen",prMoon2:"Check the moon doll again",prMarks18:"A new mark…!",
+prHookTake:"Take the magnetic hook",prNote:"Read Nadia's note",prCrane:"Attach the hook to the counterweight",prCranePull:"Pull the counterweight (hold)",prAnchor:"Latch the hook into the anchor",
+prNoHook:"You need the hook — back to the dock",prFaces:"Examine the face shelf",prFacesLit:"Light the lantern to see the faces (F)",prCard:"Take the card",prAsm:"Doll assembly bench",
+prLamp:"Throw the spotlight (freezes the Tailor)",prGateNo:"Sealed — the sensor wants a doll",prNet:"Swing (press inside the lit zone)",prMem2:"Approach the drawing",
+reveal:"The doll's shadow raises",fingers:"fingers",
+mira1:"Check under your bed… the little light.",mira2:"The dolls count, Noni. Show them your light.",mira3:"Count like me… one, two, three, four.",mira4:"Take the key… then run and don't look back.",
+mira6:"The heavy door… you carry its key.",mira2a:"Move when the machines turn. Freeze when they hush.",mira2b:"The weight is on her note… and the head that does not look.",mira2c:"Three swings… on the beat.",
+salim1:"“Recording one: if you can hear me… never trust a door that opened by itself.”",salim2:"“Recording two: the Watcher wasn't locking doors on you. He was locking them against them.”",
+salim3:"“Recording three: we made a hundred faces. Not one satisfied him.”",
+ledger:"The 'adoption' ledger: same stamp, same date, twelve names… no families. The numbers are forged.",
+scratch:"Scratches in a hand like yours: “Don't trust the open door.” In the corner, tiny drawn fingers.",
+nadiaNote:"Nadia's note: “Torso 32 kg on my scale. The head that does not look. The card in her name. Send nothing else.”",
+memoryLine:"Two small hands clasped… and a voice: “Don't let go of my hand.”",
+memory2Line:"A brother drawn by a small hand, and one word beneath: “Noni”.",
+monitorLine:"A boy asleep in a white place… E-017 on his wrist. That's… me?",
+stingerLine:"In your room… an eighteenth mark, freshly carved. Its dust is still falling.",
+stinger2Line:"At the exit… the doll you built is sitting there. Wearing your coat.",
+windowLine:"A cold moon behind dirty glass. No one in the yard.",tallyLine:"Sixteen marks carved on the wall. In handwriting… like mine.",
+marks18Line:"An eighteenth mark. The scratch is fresh… who carves them?",
+adamLine:"Adam's drawings: children, a train, a house under a tree. His last one points to the forest.",
+spoonLine:"A rusty spoon hidden in the mattress. Works as a screwdriver.",keyGot:"The brass basement key — heavy and cold.",
+alarmLine:"ALARM! The keys are running after you!",doorLockedLine:"It was open… they locked it! From the inside!",
+tailorAlert:"The Tailor saw you move!",frozen:"The Tailor is frozen under the spotlight",maskOn:"Machines running — your motion is masked",maskOff:"Machines stopped — FREEZE!",
+netHit:"Swing!",netMiss:"Off the beat",netDone:"You reached the scissors! The threads snap…",netFail:"He caught you again. Listen to the rhythm.",
+fell:"You fell into the void… back to the ledge.",bridgeUp:"Bridge raised — cross and latch the hook",latchDone:"Bridge latched",
+hookAttach:"The hook bit the counterweight",weightUp:"Counterweight raised",spotOn:"Spotlight on",cardGot:"🪪 Card in Salma's name",
+endKicker1:"END OF CHAPTER ONE",endKicker2:"END OF CHAPTER TWO",endTitle1:"House of Silence — Complete",endTitle2:"Body Factory — Complete",
+endSub1:"You reached the basement… and found the first memory. But someone counted the marks before you.",
+endSub2:"You left the workshop… carrying a name a child called you, one you cannot remember.",
+endTime:"Time",endCaptures:"Captures",endEvidence:"Evidence",endDiff:"Difficulty",
+endTeaser1:"Next — Body Factory: assembly lines stitching people with one face. Playable now in this prototype.",
+endTeaser2:"Next — Drowned City: the station clock stopped at 3:17, and the water hears your steps. Not built yet.",
+ngLine:"A new awakening: 17 marks on the wall… your bracelet now reads E-018.",
+helpMoveT:"Controls",helpStealthT:"Stealth",helpRulesT:"Fair Play",helpTipsT:"Tips",storageFail:"Saving unavailable in this browser",contInfoCp:"CP",
+isoCaught:"He caught you and reset the isolation. Listen to the keys carefully.",ductDrop:"You dropped into the east corridor. The Watcher searches below…",basementEnter:"The door sealed behind you. The keys fade away…",
+evid1:"Inside the moon doll: a torn scrap… a girl's face in a child's hand.",evid2:"Behind the only closed-eyed doll: a second piece of the same drawing.",
+creditsT:"Fully original assets",
+creditsB:"Every visual, animation and sound here is <b>generated procedurally inside this file</b>: no images, no audio files, no external libraries. Characters, monsters, story and world are original to THE HOLLOW.",
+creditsF:"Fonts: Cairo, Reem Kufi and Cinzel via Google Fonts under the SIL Open Font License, with offline system fallbacks.",
+creditsP:"Privacy: collects nothing, contacts no server. Save and settings live only in your browser (localStorage) and can be erased in Settings.",
+creditsC:"Content: psychological horror, no gore, no depicted harm to children. Failure fades to black, then retry. Suitable for 16+.",
+creditsN:"Note: this is a 2D web prototype for testing the design on a phone — not the 3D Unity game described in the design document.",
+helpMove:[["A / D or Arrows","Move"],["Shift (hold)","Run — 6s, then panting"],["C","Crouch toggle"],["Space","Jump"],["E","Interact / hold to drag & unscrew"],["F","Memory lantern"],["J","Journal"],["Esc","Pause / skip"],["M","Mute"]],
+helpStealth:["Ch.1 — Watcher: hears running 12m, walking 6m, crouch 2m; sees 8m inside his lantern only.","Ch.2 — Tailor: sees motion at 10m, never stillness. Move while machines run, freeze when they stop.","Spotlights freeze the Tailor for 3s. Throw them from the wall levers.","Broken glass betrays you unless crouched. Falling into the void returns you to the ledge.","Hiding is safe… unless he saw you enter.","The hook is a contextual tool used at the crane — no extra key."],
+helpRules:["Every detection starts with a warning: sound, a head-turn, then one second of grace.","Capture is not death: you'll be locked up… and escape through a short interactive sequence.","Autosave at every milestone and fair checkpoint.","No gore, no depicted harm — failure fades to black, then retry."],
+helpTips:["Light all four dolls to learn the breaker order.","Pull the weight until the bridge rises, then cross and latch the hook.","Torso weight is on Nadia's note; the right head does not look; the card is in the workshop.","Watch Noah's fingers and the danger arrow: both react as danger nears."]
+}};
+const L=k=>(STR[G.lang]&&STR[G.lang][k])||STR.ar[k]||k;
+
+const G={lang:'ar',diff:'normal',state:'title',ui:'title',paused:false,capturing:false,ch:1,chapter:null,space:'main',
+t:0,playT:0,cp:0,done:{1:false,2:false},ng:false,cam:{x:6,shake:0},danger:0,silenceT:0,alarmT:0,
+F:null,P:null,W:null,journal:[],evidence:{1:false,2:false},noise:[],parts:[],dust:[],hold:null,cand:null,
+puzzle:{seq:[],fails:0},pendingClang:false,asm:{torso:null,head:null,card:null},
+cell:{bedX:204.2,spoon:false,cover:0,breach:0,phase:0},duct:0,ductSnd:0,ductKeysT:0,
+net:{hits:0,amp:0,phase:0,t:0,marker:.5,zone:.24,flash:0},
+mach:{t:0,run:true},lamps:[],crane:{attached:false,pull:0,latched:false},
+intro:{t:0,fired:{}},cinema:null,pipeCd:0,lampCd:0,subT:0,firstPassT:-1,lanternT:0,reliefDone:false,falseScare:false,flickerT:0,
+stats:{captures:0,knocks:0,fails:0,hints:0,falls:0},
+opts:{master:.8,music:.7,sfx:.85,touch:null,lefty:false,reduceFx:false,fps:60,muted:false,lang:'ar',text:1,subs:true},
+saveInfo:null,settingsFrom:'title',helpFrom:'title',jTab:'mem',diffSel:'normal',heartT:0,stepT:0,pantT:0};
+const DIFF={easy:{sense:.75,grace:1.4},normal:{sense:1,grace:1},hard:{sense:1.25,grace:.7}};
+const sense=()=>DIFF[G.diff].sense;
+function baseFlags(){return{lantern:false,lanternOn:false,hook:false,metWatcher:false,passDone:false,
+dollSeen:{moon:false,horse:false,boat:false,key:false},panelKnown:false,power:false,officeOpen:false,
+rec1:false,rec2:false,ledger:false,scratch:false,key:false,alarm:false,captured:false,ventDone:false,
+basementOpen:false,basementEntered:false,memory:false,monitor:false,marks18:false,adam:false,tally:false,window:false,evid1:false,
+note:false,card:false,bridge:false,gate:false,dollSent:false,netDone:false,faces:false,evid2:false,memory2:false,exit2:false};}
+function basePlayer(){return{x:5.2,y:0,vx:0,vy:0,dir:1,crouch:false,run:false,stamina:6,exhaust:0,hidden:null,ground:true,onBed:false,pose:'idle',walk:0,count:0,countT:0,knockT:0,dragT:0,lanternOn:false,falling:false};}
+function baseWatcher(){return{active:false,x:60,dir:-1,state:'patrol',target:60,timer:0,wp:0,alert:0,lastSeen:60,lostT:0,stuckT:0,lastX:60,walk:0,tilt:0,sawEnter:false,phase:'pre',pauseT:0,searchBase:60,frozen:0};}
+G.F=baseFlags();G.P=basePlayer();G.W=baseWatcher();
+
+const A={on:false,ctx:null,master:null,amb:null,mus:null,sfx:null,ui:null,gE:null,gD:null,gC:null,eT:0,cT:0,cS:0,creakT:6,buf:null,machG:null,machOsc:null,
+init(){if(A.on)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A.ctx=new C();const c=A.ctx;
+A.master=c.createGain();const comp=c.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;A.master.connect(comp);comp.connect(c.destination);
+A.amb=c.createGain();A.mus=c.createGain();A.sfx=c.createGain();A.ui=c.createGain();[A.amb,A.mus,A.sfx,A.ui].forEach(g=>g.connect(A.master));
+A.gE=c.createGain();A.gD=c.createGain();A.gC=c.createGain();[A.gE,A.gD,A.gC].forEach(g=>{g.gain.value=0;g.connect(A.mus);});
+const len=c.sampleRate*2,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;
+for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}A.buf=b;
+const dr=c.createOscillator();dr.frequency.value=54;const dg=c.createGain();dg.gain.value=.05;dr.connect(dg);dg.connect(A.amb);dr.start();
+const nz=c.createBufferSource();nz.buffer=b;nz.loop=true;const nf=c.createBiquadFilter();nf.type='lowpass';nf.frequency.value=240;
+const ng=c.createGain();ng.gain.value=.16;nz.connect(nf);nf.connect(ng);ng.connect(A.amb);nz.start();
+const lfo=c.createOscillator();lfo.frequency.value=.07;const lg=c.createGain();lg.gain.value=90;lfo.connect(lg);lg.connect(nf.frequency);lfo.start();
+const dO=c.createOscillator();dO.type='triangle';dO.frequency.value=108;dO.detune.value=8;
+const dF=c.createBiquadFilter();dF.type='lowpass';dF.frequency.value=380;const dG=c.createGain();dG.gain.value=.5;
+const tr=c.createOscillator();tr.frequency.value=2.1;const tg=c.createGain();tg.gain.value=.3;tr.connect(tg);tg.connect(dG.gain);
+dO.connect(dF);dF.connect(dG);dG.connect(A.gD);dO.start();tr.start();
+const mo=c.createOscillator();mo.type='sawtooth';mo.frequency.value=62;const mf=c.createBiquadFilter();mf.type='lowpass';mf.frequency.value=300;
+A.machG=c.createGain();A.machG.gain.value=0;mo.connect(mf);mf.connect(A.machG);A.machG.connect(A.amb);mo.start();A.machOsc=mo;
+A.on=true;A.vol();}catch(e){A.on=false;}},
+resume(){if(A.on&&A.ctx.state==='suspended')A.ctx.resume();},
+vol(){if(!A.on)return;const t=A.ctx.currentTime,m=G.opts.muted?0:G.opts.master;
+A.master.gain.setTargetAtTime(m,t,.05);A.amb.gain.setTargetAtTime(G.opts.music*.9,t,.1);A.mus.gain.setTargetAtTime(G.opts.music,t,.1);
+A.sfx.gain.setTargetAtTime(G.opts.sfx,t,.1);A.ui.gain.setTargetAtTime(G.opts.sfx*.7,t,.1);},
+out(p,bus){const c=A.ctx,n=bus||A.sfx;if(c.createStereoPanner){const q=c.createStereoPanner();q.pan.value=p||0;q.connect(n);return q;}return n;},
+pan(dx){return clamp(dx/12,-1,1);},vol2(d,m){return Math.pow(clamp(1-d/(m||26),0,1),1.4);},
+tone(o){if(!A.on)return;const c=A.ctx,t=c.currentTime+(o.at||0),os=c.createOscillator();
+os.type=o.type||'sine';os.frequency.setValueAtTime(o.f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+(o.dur||.2));
+const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g||.2,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0001,t+(o.dur||.2));
+os.connect(g);g.connect(A.out(o.pan,o.bus));os.start(t);os.stop(t+(o.dur||.2)+.06);},
+noise(o){if(!A.on)return;const c=A.ctx,t=c.currentTime+(o.at||0),s=c.createBufferSource();s.buffer=A.buf;s.playbackRate.value=o.rate||1;
+const f=c.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||800,t);
+if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+(o.dur||.15));f.Q.value=o.q||1;
+const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.g||.2,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+(o.dur||.15));
+s.connect(f);f.connect(g);g.connect(A.out(o.pan,o.bus));s.start(t);s.stop(t+(o.dur||.15)+.06);},
+step(run,cr,p){A.noise({f:run?520:380,f2:180,dur:cr?.07:.1,g:cr?.05:run?.22:.12,q:1.4,pan:p||0,rate:rnd(.8,1.2)});
+if(!cr)A.tone({f:rnd(70,95),f2:45,dur:.09,g:run?.14:.07,pan:p||0});},
+metal(v,p){A.tone({f:rnd(180,240),f2:90,dur:.13,g:.13*v,type:'triangle',pan:p});A.noise({f:2600,dur:.05,g:.05*v,q:4,pan:p});},
+keys(v,p){if(v<=.01)return;for(let i=0;i<3;i++)A.tone({f:rnd(2400,4300),f2:rnd(1800,2400),dur:.09,g:.07*v,type:'triangle',at:i*.03+rnd(0,.02),pan:p});A.noise({f:5200,dur:.06,g:.05*v,q:3,pan:p});},
+thud(v,p){A.tone({f:75,f2:38,dur:.16,g:.2*v,pan:p});},
+knock(p){A.tone({f:120,f2:60,dur:.14,g:.4,pan:p});A.noise({f:300,dur:.08,g:.2,pan:p});A.tone({f:110,f2:55,dur:.14,g:.4,at:.32,pan:p});A.noise({f:280,dur:.08,g:.2,at:.32,pan:p});},
+clang(p){A.noise({f:1800,f2:400,dur:.5,g:.5,q:2,pan:p});A.tone({f:220,f2:70,dur:.6,g:.35,type:'square',pan:p});},
+glass(p){for(let i=0;i<4;i++)A.noise({f:rnd(3000,6000),dur:.06,g:.14,q:4,at:i*.04,pan:p});},
+creak(p){A.noise({f:rnd(300,500),f2:rnd(600,900),dur:.7,g:.1,q:6,pan:p,rate:.5});},
+door(p){A.noise({f:200,f2:600,dur:.5,g:.16,q:4,pan:p,rate:.6});A.thud(.6,p);},
+chime(){[523.25,659.25,783.99].forEach((f,i)=>A.tone({f,dur:.8,g:.12,at:i*.09,bus:A.ui}));},
+check(){A.tone({f:392,dur:.25,g:.12,bus:A.ui});A.tone({f:523.25,dur:.4,g:.12,at:.12,bus:A.ui});},
+sting(){A.tone({f:180,f2:90,dur:.5,g:.3,type:'sawtooth'});A.noise({f:900,f2:200,dur:.4,g:.2,q:2});A.keys(1,0);},
+boom(){A.tone({f:60,f2:28,dur:1.4,g:.5});A.noise({f:150,f2:40,dur:1.2,g:.3,ft:'lowpass'});},
+bell(){A.tone({f:880,f2:860,dur:.5,g:.14,type:'triangle'});A.tone({f:1320,dur:.3,g:.06});},
+hum(){[392,329.63,293.66,329.63].forEach((f,i)=>{A.tone({f,dur:.55,g:.13,at:.1+i*.4});A.tone({f:f*2,dur:.5,g:.03,at:.1+i*.4});});},
+mother(){[329.63,392,440,392,293.66,261.63].forEach((f,i)=>A.tone({f,dur:.9,g:.1,at:i*.55}));},
+pant(p){A.noise({f:600,f2:300,dur:.22,g:.09,q:1,pan:p||0,rate:1.4});},
+heart(){A.tone({f:55,f2:35,dur:.12,g:.24});A.tone({f:50,f2:32,dur:.1,g:.16,at:.16});},
+tick(){A.tone({f:1200,dur:.05,g:.06,bus:A.ui,type:'triangle'});},
+scrape(p){A.noise({f:250,f2:120,dur:.3,g:.14,q:2,pan:p||0,rate:.5});},
+ratchet(p){A.noise({f:2200,dur:.05,g:.1,q:5,pan:p||0});A.tone({f:900,f2:500,dur:.06,g:.06,pan:p||0});},
+vent(p){A.noise({f:400,f2:150,dur:.14,g:.14,q:2,pan:p||0});A.tone({f:180,f2:90,dur:.1,g:.08,pan:p||0});},
+carve(){A.noise({f:1500,f2:900,dur:.28,g:.12,q:7,rate:.7});},
+tickN(){A.tone({f:rnd(500,560),dur:.07,g:.08,type:'triangle',bus:A.ui});},
+stat(){A.noise({f:2500,dur:.35,g:.08,q:.7});},
+blips(){for(let i=0;i<6;i++)A.tone({f:rnd(700,1100),dur:.05,g:.06,at:i*.13,type:'square',bus:A.ui});},
+sew(p){A.tone({f:rnd(900,1200),f2:400,dur:.05,g:.08,type:'square',pan:p});A.noise({f:3400,dur:.04,g:.05,q:5,pan:p});},
+music(dt,danger,chase,active){if(!A.on)return;const t=A.ctx.currentTime;
+let e=active?.5:0,d=active?danger*.7:0,ch=chase?.85:0;
+if(G.silenceT>0){e=0;d=0;ch=0;}if(G.paused){e*=.25;d*=.2;ch=0;}
+A.gE.gain.setTargetAtTime(e,t,.4);A.gD.gain.setTargetAtTime(d,t,.25);A.gC.gain.setTargetAtTime(ch,t,.12);
+if(e>.05){A.eT-=dt;if(A.eT<=0){A.eT=rnd(2.2,3.8);const m=[392,329.63,293.66,261.63,293.66,220],f=m[Math.floor(Math.random()*m.length)];
+A.tone({f,dur:1.6,g:.09,bus:A.gE});A.tone({f:f*2,dur:1.2,g:.02,bus:A.gE});}}
+if(ch>.05){A.cT-=dt;if(A.cT<=0){A.cT=.43;A.cS++;A.tone({f:70,f2:34,dur:.16,g:.4,bus:A.gC});
+if(A.cS%2===0)A.noise({f:6000,dur:.04,g:.1,q:3,bus:A.gC});
+if(A.cS%8===0)A.tone({f:rnd(440,470),f2:220,dur:.5,g:.12,type:'sawtooth',bus:A.gC});}}
+A.creakT-=dt;if(A.creakT<=0&&active&&!G.paused){A.creakT=rnd(8,16);A.creak(rnd(-.8,.8));}
+const mt=(G.ch===2&&G.state==='play'&&!G.paused&&G.space==='main')?(G.mach.run?.09:0):0;
+A.machG.gain.setTargetAtTime(mt,t,.25);
+if(A.machOsc)A.machOsc.frequency.setTargetAtTime(G.mach.run?62:40,t,.3);}};
+
+const I={l:false,r:false,run:false,int:false,intEdge:false,jumpEdge:false,crouchEdge:false,lampEdge:false,joy:0};
+const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'run',ShiftRight:'run',KeyE:'int',Enter:'int'};
+window.addEventListener('keydown',e=>{if(e.repeat){if(KM[e.code])e.preventDefault();return;}firstGesture();
+const k=KM[e.code];if(k){I[k]=true;if(k==='int')I.intEdge=true;e.preventDefault();}
+if(e.code==='Space'){I.jumpEdge=true;e.preventDefault();}
+if(e.code==='KeyC'||e.code==='ControlLeft'){I.crouchEdge=true;e.preventDefault();}
+if(e.code==='KeyF'){I.lampEdge=true;e.preventDefault();}
+if(e.code==='KeyM')toggleMute();
+if(e.code==='KeyJ'){if(G.state==='play'&&!G.ui)openJournal();else if(G.ui==='journal')closeJournal();}
+if(e.code==='Escape'||e.code==='KeyP'){handleEsc();e.preventDefault();}});
+window.addEventListener('keyup',e=>{const k=KM[e.code];if(k)I[k]=false;});
+function handleEsc(){
+if(G.ui==='puzzle'){closePuzzle();return;}
+if(G.ui==='assembly'){closeAsm();return;}
+if(G.ui==='journal'){closeJournal();return;}
+if(G.ui==='help'){hide('scrHelp');if(G.helpFrom==='pause'){G.ui='pause';show('scrPause');}else{G.ui='title';show('scrTitle');}return;}
+if(G.ui==='credits'){hide('scrCredits');G.ui='title';show('scrTitle');return;}
+if(G.ui==='settings'){backSettings();return;}
+if(G.ui==='chapters'){hide('scrChapters');G.ui='title';show('scrTitle');return;}
+if(G.ui==='diff'){hide('scrDiff');G.ui='title';show('scrTitle');return;}
+if(G.ui==='pause'){resumePlay();return;}
+if(G.state==='intro'){finishIntro();return;}
+if(G.state==='cinema'){advCinema();return;}
+if(G.state==='play'&&!G.ui)openPause();}
+function bindHold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();firstGesture();try{el.setPointerCapture(e.pointerId);}catch(x){}el.classList.add('held');on();});
+const end=()=>{el.classList.remove('held');off();};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
+bindHold($('tBtnR'),()=>I.run=true,()=>I.run=false);
+bindHold($('tBtnE'),()=>{I.int=true;I.intEdge=true;},()=>I.int=false);
+$('tBtnJ').addEventListener('pointerdown',e=>{e.preventDefault();firstGesture();I.jumpEdge=true;});
+$('tBtnC').addEventListener('pointerdown',e=>{e.preventDefault();firstGesture();I.crouchEdge=true;});
+$('tBtnF').addEventListener('pointerdown',e=>{e.preventDefault();firstGesture();I.lampEdge=true;});
+const jz=$('joyZone'),jk=$('joyKnob');let jid=null;
+jz.addEventListener('pointerdown',e=>{e.preventDefault();firstGesture();jid=e.pointerId;try{jz.setPointerCapture(e.pointerId);}catch(x){}jmove(e);});
+jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e);});
+const jend=e=>{if(e.pointerId===jid){jid=null;I.joy=0;jk.style.transform='translate(0,0)';}};
+jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
+function jmove(e){const r=jz.getBoundingClientRect(),cl=clamp(e.clientX-(r.left+r.width/2),-46,46);I.joy=cl/46;jk.style.transform='translate('+cl+'px,0)';}
+$('c').addEventListener('pointerdown',()=>{firstGesture();if(G.state==='cinema'){advCinema();return;}
+if(G.state==='play'&&!G.ui&&!isTouch()){I.int=true;I.intEdge=true;}});
+window.addEventListener('pointerup',()=>{if(!isTouch())I.int=false;});
+function isTouch(){return G.opts.touch===true||(G.opts.touch===null&&('ontouchstart'in window||navigator.maxTouchPoints>0));}
+
+const SK='hollow_save_v2',OK='hollow_opts_v2';
+function save(silent){try{const d={v:3,ch:G.ch,cp:G.cp,F:G.F,journal:G.journal,evidence:G.evidence,stats:G.stats,playT:G.playT,done:G.done,ng:G.ng,diff:G.diff,crane:G.crane};
+localStorage.setItem(SK,JSON.stringify(d));G.saveInfo=d;if(!silent)toast(L('saved'),'good');}catch(e){if(!silent)toast(L('storageFail'),'warn');}}
+function loadSave(){try{const s=localStorage.getItem(SK);if(!s)return null;const d=JSON.parse(s);return(d&&(d.v===2||d.v===3))?d:null;}catch(e){return null;}}
+function hasLegacy(){try{return !!localStorage.getItem('hollow_save_v1');}catch(e){return false;}}
+function saveOpts(){try{localStorage.setItem(OK,JSON.stringify(G.opts));}catch(e){}}
+function loadOpts(){try{const s=localStorage.getItem(OK);if(s)Object.assign(G.opts,JSON.parse(s));}catch(e){}}
+function eraseSave(){try{localStorage.removeItem(SK);}catch(e){}G.saveInfo=null;G.done={1:false,2:false};refreshTitle();}
+
+const show=id=>$(id).classList.add('on'),hide=id=>$(id).classList.remove('on');
+function hideScreens(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));}
+function toast(m,c){const t=document.createElement('div');t.className='toast'+(c?' '+c:'');t.textContent=m;
+$('toasts').appendChild(t);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>{if(t.parentNode)t.remove();},4000);}
+let objCur='';
+function setObj(k){if(objCur===k)return;objCur=k;const el=$('objective');el.classList.remove('on');
+setTimeout(()=>{$('objText').textContent=L(k);el.classList.add('on');},240);}
+function setPrompt(txt,pct){const el=$('prompt');if(!txt){el.classList.remove('on');$('tBtnELbl').textContent='E';return;}
+$('promptTxt').textContent=txt+(pct!=null?' — '+Math.round(pct*100)+'%':'');el.classList.add('on');
+$('tBtnELbl').textContent=txt.length>18?txt.slice(0,17)+'…':txt;}
+function addJ(id,title,body,ch){if(G.journal.some(j=>j.id===id))return;G.journal.push({id,title,body,ch:ch||G.ch});toast(L('added'));A.chime();}
+function syncTop(){const play=G.state==='play';
+$('btnPause').classList.toggle('hidden',!play);$('btnJournalTop').classList.toggle('hidden',!play);
+$('tools').style.display=(play||G.state==='cinema')?'flex':'none';}
+function applyLang(){document.documentElement.lang=G.lang;document.documentElement.dir=G.lang==='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-s]').forEach(el=>{const k=el.getAttribute('data-s');if(STR[G.lang][k]!=null)el.innerHTML=STR[G.lang][k];});
+buildHelp();buildChapters();buildCredits();refreshTitle();renderJournal();if(objCur)$('objText').textContent=L(objCur);
+$('diffNote').textContent=L('diffNote');}
+function refreshTitle(){const d=G.saveInfo;$('btnContinue').disabled=!d;
+$('contInfo').textContent=d?(L('ch'+d.ch)+' · '+L('contInfoCp')+' '+d.cp):'';
+$('chProgress').textContent=num((G.done[1]?1:0)+(G.done[2]?1:0))+'/7';
+$('completedBadge').classList.toggle('on',G.done[1]&&G.done[2]);}
+function buildHelp(){const s=STR[G.lang];let h='<div><h3>'+s.helpMoveT+'</h3><ul>';
+s.helpMove.forEach(r=>h+='<li><span class="keycap">'+r[0]+'</span> — '+r[1]+'</li>');
+h+='</ul></div><div><h3>'+s.helpStealthT+'</h3><ul>';s.helpStealth.forEach(r=>h+='<li>'+r+'</li>');
+h+='</ul><h3 style="margin-top:14px">'+s.helpRulesT+'</h3><ul>';s.helpRules.forEach(r=>h+='<li>'+r+'</li>');
+h+='</ul><h3 style="margin-top:14px">'+s.helpTipsT+'</h3><ul>';s.helpTips.forEach(r=>h+='<li>'+r+'</li>');
+h+='</ul></div>';$('helpBody').innerHTML=h;}
+function buildCredits(){const s=STR[G.lang];
+$('creditsBody').innerHTML='<p><b>'+s.creditsT+'</b></p><p>'+s.creditsB+'</p><p>'+s.creditsN+'</p><p>'+s.creditsF+'</p><p>'+s.creditsP+'</p><p>'+s.creditsC+'</p>';}
+const SVG={moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+horse:'<svg viewBox="0 0 24 24"><path d="M6 21h12v-2l-2-1v-4c0-2-1-3.5-2.5-4.5L15 7l-1-3-2 1.5L9 5c-2.5.5-4 3-4 6l2 1-1 3 2 1v3l-2 1v2z"/></svg>',
+boat:'<svg viewBox="0 0 24 24"><path d="M12 3l6 9h-5v2h7l-2 5H6l-2-5h7v-2H6l6-9z"/></svg>',
+key:'<svg viewBox="0 0 24 24"><path d="M14 2a6 6 0 0 0-5.7 7.9L2 16.2V21h4.8l1-1v-2h2v-2h2l1.3-1.3A6 6 0 1 0 14 2zm2 5a1.6 1.6 0 1 1 0-3.2A1.6 1.6 0 0 1 16 7z"/></svg>',
+eyeOpen:'<svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4.5 9 7s-4 7-9 7-9-4.5-9-7 4-7 9-7zm0 3.5A3.5 3.5 0 1 0 12 15a3.5 3.5 0 0 0 0-6.5z"/></svg>',
+eyeClosed:'<svg viewBox="0 0 24 24"><path d="M4 13c3 3 13 3 16 0" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M6 15l-1 2M12 16v2M18 15l1 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+eyeCrack:'<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm-1 3 2 4-3 1 3 5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>',
+card:'<svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 3v2h8V8zm0 4v2h12v-2z"/></svg>',
+torso:'<svg viewBox="0 0 24 24"><path d="M8 3h8l2 5-2 1v12H8V9L6 8z"/></svg>'};
+function renderJournal(){$('tabMem').classList.toggle('on',G.jTab==='mem');$('tabEvid').classList.toggle('on',G.jTab==='evid');
+const list=$('jList');
+if(G.jTab==='mem'){if(!G.journal.length){list.innerHTML='<div class="jEmpty">'+L('jEmpty')+'</div>';return;}
+list.innerHTML=G.journal.map(j=>'<div class="jEntry"><h4>'+j.title+'<span class="chTag">'+L('ch'+j.ch)+'</span></h4><p>'+j.body+'</p></div>').join('');}
+else{const n=(G.evidence[1]?1:0)+(G.evidence[2]?1:0);
+const face=f=>'<svg viewBox="0 0 74 74"><rect x="4" y="4" width="66" height="66" rx="8" fill="#0D1320" stroke="#31445E"/>'+
+(f?'<path d="M20 50 Q26 22 37 20 Q52 20 54 36 Q55 48 46 54 Q34 60 20 50z" fill="none" stroke="#E8A33D" stroke-width="2"/><circle cx="32" cy="36" r="2.4" fill="#E8A33D"/><circle cx="44" cy="36" r="2.4" fill="#E8A33D"/><path d="M32 46 Q38 50 44 46" stroke="#E8A33D" fill="none" stroke-width="2"/>':'<text x="37" y="46" text-anchor="middle" fill="#5A6B82" font-size="26">؟</text>')+'</svg>';
+list.innerHTML='<div class="fragCount">'+num(n)+' / '+num(7)+'</div><p class="pzNote">'+L('fragDesc')+'</p>'+
+[1,2].map(i=>'<div class="fragRow'+(G.evidence[i]?' got':'')+'">'+face(G.evidence[i])+'<div><h4>'+L('frag'+i)+'</h4><p>'+(G.evidence[i]?L('evid'+i):L('fragLocked'))+'</p></div></div>').join('');}}
+function openJournal(){G.ui='journal';G.paused=true;renderJournal();show('scrJournal');A.tick();}
+function closeJournal(){hide('scrJournal');G.ui='pause';show('scrPause');}
+function openPause(){G.ui='pause';G.paused=true;$('pauseCh').textContent=L('ch'+G.ch);show('scrPause');save(true);A.tick();}
+function resumePlay(){hideScreens();G.ui=null;G.paused=false;document.body.classList.add('playing');A.resume();syncTop();}
+function openSettings(from){G.settingsFrom=from;G.ui='settings';hideScreens();show('scrSettings');syncSettings();}
+function backSettings(){hide('scrSettings');if(G.settingsFrom==='pause'){G.ui='pause';show('scrPause');}else{G.ui='title';show('scrTitle');}}
+function syncSettings(){$('rngMaster').value=G.opts.master*100;$('rngMusic').value=G.opts.music*100;$('rngSfx').value=G.opts.sfx*100;
+$('selLang').value=G.lang;$('selText').value=String(G.opts.text);$('selDiff').value=G.diff;$('selFps').value=String(G.opts.fps);
+$('tglTouch').classList.toggle('on',isTouch());$('tglLeft').classList.toggle('on',G.opts.lefty);
+$('tglFx').classList.toggle('on',G.opts.reduceFx);$('tglSubs').classList.toggle('on',G.opts.subs);$('resetConfirm').classList.remove('on');}
+function toggleMute(){G.opts.muted=!G.opts.muted;$('btnMute').classList.toggle('muted',G.opts.muted);
+$('btnMute').setAttribute('aria-pressed',String(G.opts.muted));A.vol();saveOpts();}
+let gestured=false;
+function firstGesture(){if(!gestured){gestured=true;A.init();A.resume();A.vol();}else A.resume();}
+window.addEventListener('pointerdown',firstGesture);
+function rotHint(){$('rotateHint').classList.toggle('on',isTouch()&&innerHeight>innerWidth&&(G.state==='play'||G.state==='intro'));}
+function updTools(){$('toolLantern').classList.toggle('have',G.F.lantern);$('toolLantern').classList.toggle('active',G.F.lantern&&G.P.lanternOn);
+$('toolHook').classList.toggle('have',G.F.hook);syncTop();}
+function buildChapters(){const s=STR[G.lang];let h='';
+for(let i=1;i<=7;i++){const done=G.done[i],open=i===1||(i===2&&G.done[1]);
+const cls=done?'open done':open?'open':'locked';
+const st=done?s.chDone:open?s.chOpen:(i<=2?s.chLocked:s.chSoon);
+h+='<div class="chRow '+cls+'" data-ch="'+i+'"><div class="num">'+i+'</div><div><h4>'+s['ch'+i]+'</h4>'+
+(s['ch'+i+'d']?'<p>'+s['ch'+i+'d']+'</p>':'')+'</div><span class="st">'+st+'</span></div>';}
+$('chList').innerHTML=h;
+$('chList').querySelectorAll('.chRow.open').forEach(el=>el.addEventListener('click',()=>{startChapter(+el.getAttribute('data-ch'),false);}));}
+
+$('btnMute').addEventListener('click',()=>{firstGesture();toggleMute();});
+$('btnPause').addEventListener('click',()=>{if(G.state==='play'&&!G.ui)openPause();});
+$('btnJournalTop').addEventListener('click',()=>{if(G.state==='play'&&!G.ui)openJournal();});
+$('btnNew').addEventListener('click',()=>{firstGesture();A.tick();hide('scrTitle');G.ui='diff';$('diffNote').textContent=L('diffNote');show('scrDiff');});
+$('btnContinue').addEventListener('click',()=>{firstGesture();A.tick();continueGame();});
+$('btnChapters').addEventListener('click',()=>{A.tick();hide('scrTitle');G.ui='chapters';buildChapters();show('scrChapters');});
+$('btnSettings').addEventListener('click',()=>{A.tick();openSettings('title');});
+$('btnHelp').addEventListener('click',()=>{A.tick();G.helpFrom='title';hide('scrTitle');G.ui='help';buildHelp();show('scrHelp');});
+$('btnCredits').addEventListener('click',()=>{A.tick();hide('scrTitle');G.ui='credits';buildCredits();show('scrCredits');});
+$('btnCreditsBack').addEventListener('click',()=>{hide('scrCredits');G.ui='title';show('scrTitle');});
+$('btnChBack').addEventListener('click',()=>{hide('scrChapters');G.ui='title';show('scrTitle');});
+$('btnDiffBack').addEventListener('click',()=>{hide('scrDiff');G.ui='title';show('scrTitle');});
+document.querySelectorAll('.dCard').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.dCard').forEach(x=>x.classList.remove('sel'));
+c.classList.add('sel');G.diffSel=c.getAttribute('data-diff');A.tick();}));
+$('btnDiffStart').addEventListener('click',()=>{A.tick();G.diff=G.diffSel;startChapter(1,G.done[1]&&G.done[2]);});
+$('btnSettingsBack').addEventListener('click',backSettings);
+$('btnHelpBack').addEventListener('click',()=>{hide('scrHelp');if(G.helpFrom==='pause'){G.ui='pause';show('scrPause');}else{G.ui='title';show('scrTitle');}});
+$('btnResume').addEventListener('click',resumePlay);
+$('btnJournal').addEventListener('click',()=>{hide('scrPause');openJournal();});
+$('btnPauseHelp').addEventListener('click',()=>{G.helpFrom='pause';hide('scrPause');G.ui='help';buildHelp();show('scrHelp');});
+$('btnPauseSettings').addEventListener('click',()=>{hide('scrPause');openSettings('pause');});
+$('btnRestartCp').addEventListener('click',()=>{A.tick();applyCp(G.cp);resumePlay();toast(L('saved'));});
+$('btnQuit').addEventListener('click',()=>{save(true);toTitle();});
+$('btnJBack').addEventListener('click',closeJournal);
+$('tabMem').addEventListener('click',()=>{G.jTab='mem';renderJournal();});
+$('tabEvid').addEventListener('click',()=>{G.jTab='evid';renderJournal();});
+$('btnPzClose').addEventListener('click',closePuzzle);
+$('btnAsmClose').addEventListener('click',closeAsm);
+$('btnAsmReset').addEventListener('click',()=>{G.asm={torso:null,head:null,card:null};renderAsm();A.tick();});
+$('btnAsmSend').addEventListener('click',sendDoll);
+$('btnSkip').addEventListener('click',finishIntro);
+$('btnCineSkip').addEventListener('click',advCinema);
+$('btnReplay').addEventListener('click',()=>{A.tick();startChapter(G.ch,G.done[1]&&G.done[2]);});
+$('btnMenu').addEventListener('click',toTitle);
+$('btnNextCh').addEventListener('click',()=>{A.tick();startChapter(2,false);});
+$('rngMaster').addEventListener('input',e=>{G.opts.master=e.target.value/100;A.vol();saveOpts();});
+$('rngMusic').addEventListener('input',e=>{G.opts.music=e.target.value/100;A.vol();saveOpts();});
+$('rngSfx').addEventListener('input',e=>{G.opts.sfx=e.target.value/100;A.vol();saveOpts();});
+$('selLang').addEventListener('change',e=>{G.lang=e.target.value;G.opts.lang=G.lang;applyLang();saveOpts();});
+$('selText').addEventListener('change',e=>{G.opts.text=+e.target.value;document.documentElement.style.setProperty('--uiScale',G.opts.text);saveOpts();});
+$('selDiff').addEventListener('change',e=>{G.diff=e.target.value;save(true);});
+$('selFps').addEventListener('change',e=>{G.opts.fps=+e.target.value;saveOpts();});
+$('tglTouch').addEventListener('click',()=>{G.opts.touch=!isTouch();document.body.classList.toggle('touch',isTouch());syncSettings();saveOpts();rotHint();});
+$('tglLeft').addEventListener('click',()=>{G.opts.lefty=!G.opts.lefty;document.body.classList.toggle('lefty',G.opts.lefty);syncSettings();saveOpts();});
+$('tglFx').addEventListener('click',()=>{G.opts.reduceFx=!G.opts.reduceFx;syncSettings();saveOpts();});
+$('tglSubs').addEventListener('click',()=>{G.opts.subs=!G.opts.subs;syncSettings();saveOpts();});
+$('btnResetSave').addEventListener('click',()=>$('resetConfirm').classList.add('on'));
+$('btnResetNo').addEventListener('click',()=>$('resetConfirm').classList.remove('on'));
+$('btnResetYes').addEventListener('click',()=>{eraseSave();$('resetConfirm').classList.remove('on');toast(L('saved'));});
+$('rotateHint').addEventListener('click',()=>$('rotateHint').classList.remove('on'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.state==='play'&&!G.ui)openPause();save(true);if(A.on)A.ctx.suspend();}else A.resume();});
+window.addEventListener('beforeunload',()=>{if(G.state==='play'||G.state==='end')save(true);});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+function resetTransient(){G.alarmT=0;G.duct=0;G.ductSnd=0;G.ductKeysT=0;G.pipeCd=0;G.lampCd=0;G.subT=0;G.silenceT=0;G.flickerT=0;
+G.danger=0;G.cam.shake=0;G.hold=null;G.cand=null;G.noise.length=0;G.pendingClang=false;G.capturing=false;
+G.cell.breach=0;G.puzzle.seq=[];G.net={hits:0,amp:0,phase:0,t:0,marker:.5,zone:.24,flash:0};
+I.intEdge=false;I.jumpEdge=false;}
+function toTitle(){hideScreens();G.state='title';G.ui='title';G.paused=false;G.space='main';G.ch=1;G.chapter=CH1;
+G.P=basePlayer();G.W=baseWatcher();G.F=baseFlags();G.cinema=null;resetTransient();
+document.body.classList.remove('playing','letterbox');
+$('introUI').classList.remove('on');$('cineUI').classList.remove('on');$('fade').classList.remove('on');$('machLamp').classList.remove('on');
+setPrompt(null);$('objective').classList.remove('on');objCur='';syncTop();refreshTitle();show('scrTitle');rotHint();}
+function startChapter(n,ng){G.ch=n;G.chapter=n===2?CH2:CH1;G.ng=!!ng;
+const keep=n===2&&G.done[1];
+G.F=baseFlags();if(keep){G.F.lantern=true;G.F.lanternOn=true;}
+G.P=basePlayer();G.P.lanternOn=keep;G.W=baseWatcher();G.space='main';
+G.stats={captures:0,knocks:0,fails:0,hints:0,falls:0};G.playT=0;G.cp=0;
+G.cell={bedX:204.2,spoon:false,cover:0,breach:0,phase:rnd(0,TAU)};
+G.crane={attached:false,pull:0,latched:false};G.asm={torso:null,head:null,card:null};
+G.mach={t:0,run:true};G.lamps=[{x:26,on:false,t:0},{x:50,on:false,t:3},{x:70,on:false,t:6}];
+G.firstPassT=-1;G.lanternT=0;G.reliefDone=false;G.falseScare=false;G.cinema=null;G.puzzle.fails=0;
+resetTransient();hideScreens();G.ui=null;G.paused=false;document.body.classList.add('playing');
+G.state='intro';G.intro={t:0,fired:{}};show('introUI');$('introLine').innerHTML='';$('introCount').style.opacity=0;
+G.chapter.init();updTools();setObj(G.chapter.objective());rotHint();}
+function continueGame(){const d=loadSave();if(!d){toast(L('storageFail'),'warn');return;}
+G.diff=d.diff||'normal';G.done=Object.assign({1:false,2:false},d.done||{});G.ng=!!d.ng;
+G.journal=d.journal||[];G.evidence=Object.assign({1:false,2:false},d.evidence||{});
+if(G.done[d.ch]&&d.ch<2){toast(L('nextChapter'),'info');startChapter(d.ch+1,false);return;}
+G.ch=d.ch||1;G.chapter=G.ch===2?CH2:CH1;
+G.F=Object.assign(baseFlags(),d.F||{});G.F.dollSeen=Object.assign({moon:false,horse:false,boat:false,key:false},(d.F&&d.F.dollSeen)||{});
+G.stats=d.stats||{captures:0,knocks:0,fails:0,hints:0,falls:0};G.playT=d.playT||0;
+G.chapter.init();G.lamps=[{x:26,on:false,t:0},{x:50,on:false,t:3},{x:70,on:false,t:6}];
+if(d.crane)G.crane=Object.assign({attached:false,pull:0,latched:false},d.crane);
+applyCp(d.cp||0);hideScreens();G.ui=null;G.paused=false;G.state='play';
+document.body.classList.add('playing');fadeIn();updTools();setObj(G.chapter.objective());toast(L('saved'),'good');rotHint();}
+function applyCp(cp){G.cp=cp;G.cinema=null;resetTransient();G.chapter.applyCp(cp);G.cam.x=G.P.x;updTools();setObj(G.chapter.objective());syncTop();}
+function setCp(cp){if(cp>G.cp){G.cp=cp;save();A.check();}}
+function fadeOut(cb){$('fade').classList.add('on');setTimeout(cb,470);}
+function fadeIn(){setTimeout(()=>$('fade').classList.remove('on'),60);}
+function emitNoise(x,r){G.noise.push({x,r,t:G.playT});if(G.noise.length>26)G.noise.shift();}
+function spawnBurst(x,y,c,n){for(let i=0;i<n;i++)G.parts.push({x,y,vx:rnd(-1.5,1.5),vy:rnd(.5,2.5),life:rnd(.5,1.2),t:0,color:c,r:rnd(.02,.06)});}
+function capture(kind){if(G.capturing)return;G.capturing=true;G.stats.captures++;A.boom();G.paused=true;setPrompt(null);
+fadeOut(()=>{G.chapter.onCapture(kind);G.capturing=false;G.paused=false;fadeIn();updTools();setObj(G.chapter.objective());});}
+
+function updateIntro(dt){G.intro.t+=dt;G.chapter.intro(dt);}
+function finishIntro(){if(G.state!=='intro')return;$('introUI').classList.remove('on');G.state='play';
+fadeOut(()=>{applyCp(0);fadeIn();syncTop();if(G.ng&&G.ch===1)addJ('ng',G.lang==='ar'?'الاستيقاظ 18':'Awakening 18',L('ngLine'),1);});}
+function startCinema(id){G.state='cinema';G.cinema={id,t:0};G.paused=false;document.body.classList.add('letterbox');
+show('cineUI');setPrompt(null);syncTop();G.chapter.cinemaStart(id);}
+function advCinema(){const c=G.cinema;if(!c)return;G.chapter.cinemaNext(c.id);}
+function endCinema(){G.cinema=null;G.state='play';document.body.classList.remove('letterbox');hide('cineUI');syncTop();}
+function updateCinema(dt){if(!G.cinema)return;G.cinema.t+=dt;G.chapter.cinemaUpdate(G.cinema);}
+function finishChapter(n){G.done[n]=true;G.state='end';G.ui='end';save(true);
+document.body.classList.remove('playing','letterbox');hide('cineUI');$('machLamp').classList.remove('on');syncTop();
+const s=STR[G.lang],ev=(G.evidence[1]?1:0)+(G.evidence[2]?1:0);
+$('endKicker').textContent=L('endKicker'+n);$('endTitle').textContent=L('endTitle'+n);
+$('endSub').textContent=(G.ng&&n===1)?s.ngLine:L('endSub'+n);
+$('endStats').innerHTML='<div class="stat"><div class="v">'+fmtTime(G.playT)+'</div><div class="k">'+s.endTime+'</div></div>'+
+'<div class="stat"><div class="v">'+num(G.stats.captures)+'</div><div class="k">'+s.endCaptures+'</div></div>'+
+'<div class="stat"><div class="v">'+num(ev)+'/7</div><div class="k">'+s.endEvidence+'</div></div>'+
+'<div class="stat"><div class="v">'+s[G.diff]+'</div><div class="k">'+s.endDiff+'</div></div>';
+$('endStinger').textContent=L(n===1?'stingerLine':'stinger2Line');
+$('endTeaser').textContent=L('endTeaser'+n);
+$('btnNextCh').style.display=n===1?'inline-block':'none';
+show('scrEnd');A.mother();rotHint();}
+
+function playerUpdate(dt){const P=G.P,F=G.F,C=G.chapter;
+if(G.space==='duct'){const mv=(I.r?1:0)-(I.l?1:0)+I.joy;
+if(mv>.2||I.int){G.duct+=dt*.16;G.ductSnd-=dt;if(G.ductSnd<=0){G.ductSnd=.5;A.vent(0);}
+if(G.duct>.4&&G.duct<.7){G.ductKeysT-=dt;if(G.ductKeysT<=0){G.ductKeysT=.6;A.keys(.4,0);}}
+if(G.duct>=1)C.ductDrop();}
+P.walk+=dt*2;I.intEdge=false;I.jumpEdge=false;return;}
+if(G.space==='net'){C.netUpdate(dt);I.jumpEdge=false;return;}
+if(I.crouchEdge){I.crouchEdge=false;P.crouch=!P.crouch;$('tBtnC').classList.toggle('toggled',P.crouch);}
+if(I.lampEdge){I.lampEdge=false;if(F.lantern){P.lanternOn=!P.lanternOn;F.lanternOn=P.lanternOn;
+$('tBtnF').classList.toggle('toggled',P.lanternOn);A.tick();updTools();}}
+if(P.hidden){P.pose='hide';I.jumpEdge=false;return;}
+const axis=clamp((I.r?1:0)-(I.l?1:0)+I.joy,-1,1);
+P.run=I.run&&!P.crouch&&P.exhaust<=0&&Math.abs(axis)>.1;
+let spd=P.crouch?1:P.run?4:2;
+if(P.exhaust>0){spd=Math.min(spd,2);P.exhaust-=dt;G.pantT-=dt;if(G.pantT<=0){G.pantT=.8;A.pant(0);emitNoise(P.x,5);}}
+if(P.run){P.stamina-=dt;if(P.stamina<=0){P.stamina=0;P.exhaust=3;P.run=false;}}else P.stamina=Math.min(6,P.stamina+dt*.8);
+P.vx=axis*spd;if(Math.abs(axis)>.1)P.dir=Math.sign(axis);
+if(I.jumpEdge){I.jumpEdge=false;if(P.ground&&!P.crouch&&!P.falling){P.vy=4.8;P.ground=false;P.onBed=false;A.thud(.3,0);}}
+P.vy-=13*dt;P.y+=P.vy*dt;
+const plat=C.platformAt(P),floor=plat!=null?plat:0;
+if(!P.falling&&C.pitAt(P.x)&&P.y<=0){P.falling=true;P.ground=false;}
+if(P.falling){
+if(!C.pitAt(P.x)&&P.y>-.5){P.falling=false;P.y=0;P.vy=0;P.ground=true;}
+else if(P.y<-3){P.falling=false;C.onFall();return;}}
+else{if(P.y<=floor){if(!P.ground&&P.vy<-3){A.thud(.5,0);emitNoise(P.x,5);}P.y=floor;P.vy=0;P.ground=true;if(plat!=null)P.onBed=true;}
+else{P.ground=false;if(P.y>floor+.05)P.onBed=false;}
+if(P.y<=.001&&plat==null){P.y=0;P.ground=true;P.onBed=false;}}
+P.x=C.clampX(P,P.x+P.vx*dt);
+if(Math.abs(P.vx)>.1&&P.ground&&!P.falling){P.pose=P.run?'run':P.crouch?'crouch':'walk';P.walk+=dt*Math.abs(P.vx);
+G.stepT-=dt;const si=P.run?.3:P.crouch?.7:.45;
+if(G.stepT<=0){G.stepT=si;if(G.ch===2)A.metal(1,0);else A.step(P.run,P.crouch,0);
+emitNoise(P.x,P.run?12:P.crouch?2:6);C.onStep(P);}}
+else{P.pose=P.crouch?'crouch':'idle';G.stepT=0;}
+if(P.knockT>0)P.knockT-=dt;if(P.dragT>0)P.dragT-=dt;
+let danger=0;const W=G.W;
+if(G.space==='cell')danger=C.cellKeys()*.7;
+else if(G.space==='net')danger=.8;
+else if(W.active){const d=Math.abs(W.x-P.x);danger=clamp(1-d/12,0,1);if(P.hidden)danger*=.5;if(W.state==='chase')danger=1;if(C.safeZone())danger=0;}
+G.danger=lerp(G.danger,danger,dt*3);
+if(G.danger>.15){P.countT+=dt*(1+G.danger*4);if(P.countT>=1){P.countT=0;P.count=(P.count%5)+1;}
+G.heartT-=dt;if(G.heartT<=0&&G.danger>.4){G.heartT=1.2-G.danger*.7;A.heart();}}else P.count=0;
+C.afterPlayer(dt);}
+function holdUpdate(dt,c){const C=G.chapter;
+if(c&&c.type==='hold'&&I.int){if(!G.hold||G.hold.id!==c.id)G.hold={id:c.id,t:0,need:c.need};
+G.hold.t+=dt;C.onHold(c.id,dt,c);}
+else if(c&&c.type==='drag'&&I.int)C.onDrag(c.id,dt);
+else if(G.hold&&G.hold.id!=='cover'&&G.hold.id!=='cranePull')G.hold=null;}
+
+function monsterUpdate(dt){const W=G.W,P=G.P,C=G.chapter;if(!W.active)return;
+if(W.frozen>0){W.frozen-=dt;W.tilt=lerp(W.tilt,0,dt*4);W.lastX=W.x;return;}
+const sm=sense(),dx=P.x-W.x,dist=Math.abs(dx),visible=C.canSee(P,W,sm);
+if(W.state!=='chase'&&W.state!=='grab'){
+for(let i=G.noise.length-1;i>=0;i--){const n=G.noise[i];
+if(G.playT-n.t>1.2){G.noise.splice(i,1);continue;}
+if(G.playT-n.t<dt*2&&Math.abs(n.x-W.x)<n.r*sm*C.hearScale){
+W.state='hear';W.target=n.x;W.timer=.9;W.dir=Math.sign(n.x-W.x)||W.dir;break;}}}
+if(P.hidden&&W.sawEnter&&dist<1.2)W.state='grab';
+const route=C.route(W);
+switch(W.state){
+case 'patrol':{const tgt=route[W.wp%route.length],d=tgt-W.x;
+if(Math.abs(d)<.15){W.pauseT+=dt;W.tilt=Math.sin(G.playT*1.5)*.5;
+if(W.pauseT>1.6){W.pauseT=0;W.wp=(W.wp+1)%route.length;C.onWaypoint(W);}}
+else{W.dir=Math.sign(d);W.x+=W.dir*C.spd.patrol*dt;W.walk+=dt*C.spd.patrol;W.tilt=lerp(W.tilt,0,dt*4);}
+if(visible){W.state='alert';W.alert=0;A.sting();C.onAlert();}break;}
+case 'hear':{W.timer-=dt;W.tilt=lerp(W.tilt,.6,dt*6);if(W.timer<=0)W.state='investigate';
+if(visible){W.state='alert';W.alert=0;A.sting();C.onAlert();}break;}
+case 'alert':{W.alert+=dt;W.dir=Math.sign(dx)||W.dir;W.tilt=lerp(W.tilt,-.4,dt*8);
+const grace=DIFF[G.diff].grace*(G.F.metWatcher?1:1.4);
+if(!visible&&!(P.hidden&&W.sawEnter)){if(W.alert>.4){W.state='investigate';W.target=P.x;}break;}
+if(W.alert>=grace){W.state='chase';W.lastSeen=P.x;W.lostT=0;G.F.metWatcher=true;A.bell();}break;}
+case 'investigate':{const d=W.target-W.x;
+if(Math.abs(d)<.3){W.state='search';W.timer=20;W.searchBase=W.target;}
+else{W.dir=Math.sign(d);W.x+=W.dir*C.spd.patrol*1.28*dt;W.walk+=dt*C.spd.patrol*1.28;}
+if(visible){W.state='alert';W.alert=0;A.sting();C.onAlert();}break;}
+ca
